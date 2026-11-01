@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<script src="config.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+<title>Admin Panel — Retail CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#B5122A;--navy-d:#8A0D20;--navy-l:#FDECEE;
+  --gold:#7D0B1D;--gold-b:#FFD6D9;--gold-d:#5E0815;--gold-l:#FFF1F2;--amber:#B7791F;--amber-d:#8A5A12;--amber-l:#FEF3C7;
+  --crimson:#C0392B;--crimson-l:#FEE2E2;
+  --green:#1E7A1E;--green-l:#D1FAE5;
+  --orange:#B45309;--orange-l:#FEF3C7;
+  --ink:#1A1A2E;--ink-60:rgba(26,26,46,.6);--ink-30:rgba(26,26,46,.3);--ink-10:rgba(26,26,46,.06);
+  --ivory:#FAF7F7;--white:#FFFFFF;--surface:#F4F1F1;--border:#EBE4E4;
+  --radius:12px;--radius-sm:8px;
+  --shadow:0 2px 12px rgba(26,26,46,.08);--shadow-md:0 4px 24px rgba(26,26,46,.12);
+}
+html,body{min-height:100%;background:var(--ivory);color:var(--ink);
+  font-family:'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.serif{font-family:'DM Serif Display',serif}
+button{font-family:inherit;cursor:pointer;border:0;outline:0}
+input,select,textarea{font-family:inherit;outline:0}
+
+/* ── Top bar ── */
+.back-bar{background:var(--navy);padding:14px 24px;
+  display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50}
+.back-btn{background:rgba(255,255,255,.15);color:#fff;padding:7px 14px;
+  border-radius:var(--radius-sm);font-size:13px;font-weight:500;
+  display:flex;align-items:center;gap:6px;transition:background .15s}
+.back-btn:hover{background:rgba(255,255,255,.25)}
+.bar-title{font-family:'DM Serif Display',serif;font-size:18px;color:#fff;flex:1}
+
+/* ── Tabs ── */
+.tabs{display:flex;background:var(--white);border-bottom:1px solid var(--border);
+  padding:0 20px;position:sticky;top:53px;z-index:40;overflow-x:auto}
+.tab{padding:14px 16px;font-size:13px;font-weight:500;color:var(--ink-60);
+  cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--navy);border-bottom-color:var(--navy)}
+
+/* ── Main ── */
+.main{max-width:880px;margin:0 auto;padding:24px 20px 60px}
+
+/* ── Section header ── */
+.sec-header{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.sec-title{font-family:'DM Serif Display',serif;font-size:22px}
+.sec-sub{font-size:13px;color:var(--ink-60);margin-top:2px}
+
+/* ── Table card ── */
+.table-card{background:var(--white);border-radius:var(--radius);
+  border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{background:var(--surface);font-size:11px;font-weight:500;
+  color:var(--ink-60);text-transform:uppercase;letter-spacing:.08em;
+  padding:11px 16px;text-align:left;border-bottom:1px solid var(--border)}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--ivory)}
+tbody td{padding:12px 16px;font-size:13px;vertical-align:middle}
+.td-muted{color:var(--ink-60)}
+.td-actions{display:flex;gap:6px;justify-content:flex-end}
+
+/* ── Role badges ── */
+.role-badge{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:500}
+.role-super_admin{background:#1A1A2E;color:#fff}
+.role-admin{background:var(--navy);color:#fff}
+.role-crm_manager{background:var(--gold-l);color:var(--gold-d)}
+.role-crm_staff{background:var(--navy-l);color:var(--navy)}
+.role-purchase_manager{background:var(--green-l);color:var(--green)}
+.role-telecaller{background:var(--crimson-l);color:var(--crimson)}
+
+/* ── Status badge ── */
+.badge-active{background:var(--green-l);color:var(--green);
+  padding:3px 10px;border-radius:999px;font-size:11px;font-weight:500}
+.badge-inactive{background:var(--surface);color:var(--ink-30);
+  padding:3px 10px;border-radius:999px;font-size:11px}
+
+/* ── Type badge ── */
+.badge-sales{background:var(--navy-l);color:var(--navy);
+  padding:3px 10px;border-radius:999px;font-size:11px;font-weight:500}
+.badge-non_sales{background:var(--gold-l);color:var(--gold-d);
+  padding:3px 10px;border-radius:999px;font-size:11px;font-weight:500}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;
+  transition:transform .15s,filter .15s;cursor:pointer;border:0;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:none;filter:brightness(.95)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+.btn-teal{background:var(--navy);color:#fff;box-shadow:0 3px 10px rgba(181,18,42,.2)}
+.btn-primary{background:var(--gold);color:#fff}
+.btn-ghost{background:transparent;color:var(--ink-60);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--surface)}
+.btn-danger{background:var(--crimson-l);color:var(--crimson);border:1px solid rgba(192,57,43,.2)}
+.btn-danger:hover{background:var(--crimson);color:#fff}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-full{width:100%;padding:12px}
+
+/* ── Modal ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(26,26,46,.45);
+  z-index:200;display:flex;align-items:center;justify-content:center;
+  padding:16px;animation:fadeOv .2s ease}
+@keyframes fadeOv{from{opacity:0}to{opacity:1}}
+.modal{background:var(--white);border-radius:16px;width:100%;max-width:480px;
+  box-shadow:0 20px 60px rgba(26,26,46,.2);animation:slideUp .25s ease;overflow:hidden}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.modal-header{background:var(--navy);padding:18px 22px;
+  display:flex;align-items:center;justify-content:space-between}
+.modal-header h3{font-family:'DM Serif Display',serif;font-size:19px;color:#fff}
+.modal-header p{font-size:12px;color:rgba(255,255,255,.85);margin-top:2px}
+.modal-close{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.15);
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:16px;cursor:pointer;border:0;flex-shrink:0}
+.modal-body{padding:22px}
+.modal-footer{padding:14px 22px;border-top:1px solid var(--border);
+  display:flex;gap:8px;justify-content:flex-end}
+
+/* ── Form elements ── */
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:11px;font-weight:500;color:var(--ink-60);
+  text-transform:uppercase;letter-spacing:.09em;margin-bottom:6px}
+.field input,.field select,.field textarea{
+  width:100%;padding:10px 14px;border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);font-size:14px;color:var(--ink);
+  background:var(--white);transition:border .15s,box-shadow .15s}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--navy);box-shadow:0 0 0 3px var(--navy-l);outline:none}
+.field select{appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231A1A2E' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+.field textarea{resize:vertical;min-height:72px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.field-row{grid-template-columns:1fr}}
+.req{color:var(--crimson)}
+.field-note{font-size:11px;color:var(--ink-30);margin-top:4px}
+
+/* ── Alert ── */
+.alert{padding:10px 14px;border-radius:var(--radius-sm);font-size:13px;
+  margin-bottom:14px;display:none}
+.alert.show{display:block}
+.alert-error{background:var(--crimson-l);color:var(--crimson)}
+.alert-success{background:var(--green-l);color:var(--green)}
+
+/* ── Spinner ── */
+.spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);
+  border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none}
+.spinner.show{display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Password toggle ── */
+.pwd-wrap{position:relative}
+.pwd-wrap input{padding-right:42px}
+.pwd-eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  font-size:16px;cursor:pointer;color:var(--ink-30)}
+
+/* ── Options editor (for feedback questions) ── */
+.opts-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.opt-row{display:flex;gap:6px;align-items:center}
+.opt-row input{flex:1;padding:8px 12px;border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);font-size:13px}
+.opt-row input:focus{border-color:var(--navy);outline:none}
+.opt-del{width:26px;height:26px;border-radius:6px;background:var(--crimson-l);
+  color:var(--crimson);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;border:0;font-size:14px;flex-shrink:0}
+
+/* ── Empty ── */
+.empty{text-align:center;padding:40px 24px;color:var(--ink-60)}
+.empty-icon{font-size:36px;margin-bottom:10px}
+.empty p{font-size:13px}
+
+/* ── Settings form ── */
+.settings-card{background:var(--white);border-radius:var(--radius);
+  border:1px solid var(--border);padding:24px;box-shadow:var(--shadow);margin-bottom:16px}
+.settings-card-title{font-size:14px;font-weight:500;margin-bottom:16px;
+  padding-bottom:12px;border-bottom:1px solid var(--border)}
+
+.fade-in{animation:fadeIn .3s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<div class="back-bar">
+  <button class="back-btn" onclick="goBack()">← Back</button>
+  <img src="logo.png" style="height:32px;width:32px;object-fit:contain;border-radius:6px;background:#fff;padding:2px;flex-shrink:0"/>
+  <div class="bar-title" id="barTitle">Admin Panel</div>
+</div>
+
+<div class="tabs" id="tabsBar"></div>
+
+<div class="main" id="mainContent">
+  <div style="text-align:center;padding:48px;color:var(--ink-60)">⏳ Loading…</div>
+</div>
+
+<!-- Modal container -->
+<div id="modalHost"></div>
+
+
+<!-- Powered by C&B Consulting & Beyond -->
+<div class="cb-powered" style="text-align:center;padding:22px 20px 76px">
+  <div style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-family:'DM Sans',system-ui,sans-serif;color:rgba(26,26,46,.5);margin-bottom:8px">Powered by</div>
+  <img src="cnb-logo.png" alt="C&amp;B Consulting &amp; Beyond" style="height:28px;width:auto;display:inline-block"/>
+</div>
+<script>
+/* ── Config ── */
+var API_URL = CRM_API_URL;
+if(deepaIsPlaceholder(API_URL)) deepaNotConnected();
+
+/* ── Session ── */
+var SESSION = null;
+function getSession(){
+  var t=sessionStorage.getItem("crm_token"),u=sessionStorage.getItem("crm_user");
+  if(!t||!u) return null;
+  try{return{token:t,user:JSON.parse(u)};}catch(e){return null;}
+}
+
+/* ── API ── */
+function api(body){
+  if(deepaIsPlaceholder(API_URL)){ deepaNotConnected(); return Promise.resolve({ok:false, error:"App not connected yet"}); }
+  body.token = SESSION ? SESSION.token : "";
+  return new Promise(function(resolve) {
+    function attempt(retriesLeft, delay) {
+      fetch(API_URL, {
+        method:  "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body:    JSON.stringify(body),
+      }).then(function(r) {
+        if(r.status === 404 || r.status === 302) {
+          if(retriesLeft > 0) {
+            setTimeout(function(){ attempt(retriesLeft-1, delay*2); }, delay);
+          } else {
+            resolve({ok:false, error:"server_error"});
+          }
+          return;
+        }
+        return r.text().then(function(txt) {
+          try {
+            resolve(JSON.parse(txt));
+          } catch(e) {
+            if(retriesLeft > 0) {
+              setTimeout(function(){ attempt(retriesLeft-1, delay*2); }, delay);
+            } else {
+              resolve({ok:false, error:"server_error"});
+            }
+          }
+        });
+      }).catch(function() {
+        if(retriesLeft > 0) {
+          setTimeout(function(){ attempt(retriesLeft-1, delay*2); }, delay);
+        } else {
+          resolve({ok:false, error:"no_internet"});
+        }
+      });
+    }
+    attempt(3, 2000);
+  });
+}
+
+/* ── State ── */
+var USERS     = [];
+var SECTIONS  = [];
+var REASONS   = [];
+var QUESTIONS = [];
+var SETTINGS  = {};
+var currentTab = "";
+
+/* ── Role helpers ── */
+function isSuperAdmin(){ return SESSION.user.role==="super_admin"; }
+function isAdmin()     { return SESSION.user.role==="admin"||isSuperAdmin(); }
+
+/* ── Boot ── */
+function boot(){
+  SESSION = getSession();
+  if(!SESSION){ window.location.href="index.html"; return; }
+
+  // Build tabs based on role
+  buildTabs();
+
+  // Load all data
+  var calls = [
+    api({action:"get_sections"}),
+    api({action:"get_divert_reasons"}),
+    api({action:"get_feedback_questions"}),
+    api({action:"get_settings"}),
+  ];
+  if(isAdmin()) calls.push(api({action:"get_users"}));
+
+  Promise.all(calls).then(function(res){
+    if(res[0].ok) SECTIONS  = res[0].sections  || [];
+    if(res[1].ok) REASONS   = res[1].reasons   || [];
+    if(res[2].ok) QUESTIONS = res[2].questions  || [];
+    if(res[3].ok) SETTINGS  = res[3].settings   || {};
+    if(res[4] && res[4].ok) USERS = res[4].users || [];
+
+    // Default tab
+    if(isSuperAdmin())      showTab("users");
+    else if(isAdmin())      showTab("users");
+    else                    showTab("reasons");
+  }).catch(function(e){
+    document.getElementById("mainContent").innerHTML =
+      '<div class="empty"><div class="empty-icon">⚠️</div><p>'+e.message+'</p></div>';
+  });
+}
+
+function goBack(){ window.location.href="app.html"; }
+
+function buildTabs(){
+  var tabs = [];
+  if(isAdmin())      tabs.push({id:"users",    label:"👥 Users"});
+  if(isSuperAdmin()) tabs.push({id:"sections", label:"🏷️ Sections"});
+  tabs.push({id:"reasons",   label:"📋 Divert Reasons"});
+  tabs.push({id:"questions", label:"💬 Feedback Questions"});
+  tabs.push({id:"settings",  label:"⚙️ Settings"});
+
+  var html = "";
+  tabs.forEach(function(t){
+    html += '<div class="tab" id="tab_'+t.id+'" onclick="showTab(\''+t.id+'\')">'+t.label+'</div>';
+  });
+  document.getElementById("tabsBar").innerHTML = html;
+}
+
+function showTab(tab){
+  currentTab = tab;
+  document.querySelectorAll(".tab").forEach(function(el){
+    el.classList.toggle("active", el.id==="tab_"+tab);
+  });
+  var titles = {
+    users:"User Management", sections:"Sections",
+    reasons:"Divert Reasons", questions:"Feedback Questions",
+    settings:"Settings"
+  };
+  document.getElementById("barTitle").textContent = titles[tab]||tab;
+
+  if(tab==="users")     renderUsers();
+  else if(tab==="sections")  renderSections();
+  else if(tab==="reasons")   renderReasons();
+  else if(tab==="questions") renderQuestions();
+  else if(tab==="settings")  renderSettings();
+}
+
+/* ============================================================
+   USERS
+   ============================================================ */
+function renderUsers(){
+  var html = '<div class="fade-in">';
+  html += '<div class="sec-header">' +
+    '<div><div class="sec-title serif">Users</div>' +
+    '<div class="sec-sub">'+USERS.length+' total users</div></div>' +
+    (isSuperAdmin()
+      ? '<button class="btn btn-teal" onclick="openUserModal()">+ Add User</button>'
+      : '') +
+  '</div>';
+
+  if(USERS.length===0){
+    html += '<div class="empty"><div class="empty-icon">👥</div><p>No users found.</p></div>';
+  } else {
+    html += '<div class="table-card"><div class="table-wrap"><table>' +
+      '<thead><tr>' +
+        '<th>Name</th><th>Username</th><th>Role</th>' +
+        '<th>Sections</th><th>Status</th>' +
+        (isSuperAdmin() ? '<th style="text-align:right">Actions</th>' : '') +
+      '</tr></thead><tbody>';
+
+    USERS.forEach(function(u){
+      var isActive = String(u.is_active).toUpperCase()==="TRUE";
+      html += '<tr>' +
+        '<td><strong>'+esc(u.name)+'</strong></td>' +
+        '<td class="td-muted">'+esc(u.email)+'</td>' +
+        '<td><span class="role-badge role-'+u.role+'">'+roleLabel(u.role)+'</span></td>' +
+        '<td class="td-muted" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+
+          esc(u.sections_assigned||"All")+'</td>' +
+        '<td><span class="'+(isActive?"badge-active":"badge-inactive")+'">'+
+          (isActive?"Active":"Inactive")+'</span></td>';
+
+      if(isSuperAdmin()){
+        html += '<td><div class="td-actions">' +
+          '<button class="btn btn-ghost btn-sm" onclick="openUserModal(\''+esc(u.user_id)+'\')">Edit</button>' +
+          (u.role!=="super_admin"
+            ? '<button class="btn btn-danger btn-sm" onclick="toggleUser(\''+esc(u.user_id)+'\','+!isActive+')">'+
+              (isActive?"Deactivate":"Activate")+'</button>'
+            : '') +
+        '</div></td>';
+      }
+      html += '</tr>';
+    });
+    html += '</tbody></table></div></div>';
+  }
+  html += '</div>';
+  document.getElementById("mainContent").innerHTML = html;
+}
+
+function roleLabel(r){
+  var map={super_admin:"Super Admin",admin:"Admin",crm_manager:"CRM Manager",
+    crm_staff:"CRM Staff",purchase_manager:"Purchase Manager",telecaller:"Telecaller"};
+  return map[r]||r;
+}
+
+function openUserModal(userId){
+  var u = userId ? USERS.find(function(x){return x.user_id===userId;}) : null;
+  var isEdit = !!u;
+
+  var sectOptions = '<option value="ALL">All Sections</option>';
+  SECTIONS.forEach(function(s){
+    var sel = u && u.sections_assigned && u.sections_assigned.indexOf(s.section_id)!==-1 ? " selected" : "";
+    sectOptions += '<option value="'+esc(s.section_id)+'"'+sel+'>'+esc(s.section_name)+'</option>';
+  });
+
+  var html =
+    '<div class="modal-overlay" id="userModal">' +
+    '<div class="modal">' +
+      '<div class="modal-header">' +
+        '<div><h3>'+(isEdit?"Edit User":"New User")+'</h3>' +
+        '<p>'+(isEdit?esc(u.email):"Create a new CRM user")+'</p></div>' +
+        '<button class="modal-close" onclick="closeModal(\'userModal\')">×</button>' +
+      '</div>' +
+      '<div class="modal-body">' +
+        '<div id="userAlert" class="alert alert-error"></div>' +
+        '<div class="field-row">' +
+          '<div class="field"><label>Full Name <span class="req">*</span></label>' +
+            '<input id="u_name" type="text" value="'+esc(u?u.name:'')+'" placeholder="Full name"/></div>' +
+          '<div class="field"><label>Username <span class="req">*</span></label>' +
+            '<input id="u_email" type="text" value="'+esc(u?u.email:'')+'" placeholder="e.g. john or crm_staff1"' +
+            (isEdit?' readonly style="background:var(--surface);color:var(--ink-60)"':'')+'/></div>' +
+        '</div>' +
+        '<div class="field-row">' +
+          '<div class="field"><label>Role <span class="req">*</span></label>' +
+            '<select id="u_role" onchange="onRoleChange()">' +
+              '<option value="">— Select Role —</option>' +
+              ['super_admin','admin','crm_manager','crm_staff','purchase_manager','telecaller'].map(function(r){
+                return '<option value="'+r+'"'+(u&&u.role===r?' selected':'')+'>'+roleLabel(r)+'</option>';
+              }).join('') +
+            '</select></div>' +
+          '<div class="field"><label>Password '+(isEdit?'<span class="field-note" style="display:inline">leave blank to keep</span>':'<span class="req">*</span>')+'</label>' +
+            '<div class="pwd-wrap">' +
+            '<input id="u_pwd" type="password" placeholder="'+(isEdit?"New password (optional)":"Min. 8 characters")+'"/>' +
+            '<span class="pwd-eye" onclick="togglePwd(\'u_pwd\')">👁</span>' +
+            '</div></div>' +
+        '</div>' +
+        '<div class="field" id="sectField" style="'+(u&&u.role==="purchase_manager"?"":"display:none")+'">' +
+          '<label>Assigned Sections</label>' +
+          '<select id="u_sections" multiple style="height:100px">'+sectOptions+'</select>' +
+          '<p class="field-note">Hold Ctrl/Cmd to select multiple. Purchase Managers see only their sections.</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="modal-footer">' +
+        '<button class="btn btn-ghost" onclick="closeModal(\'userModal\')">Cancel</button>' +
+        '<button id="saveUserBtn" class="btn btn-teal" onclick="saveUser(\''+esc(userId||'')+'\')">'+
+          '<span id="saveUserSpin" class="spinner"></span> '+(isEdit?"Update":"Create User")+
+        '</button>' +
+      '</div>' +
+    '</div></div>';
+
+  document.getElementById("modalHost").innerHTML = html;
+}
+
+function onRoleChange(){
+  var role  = document.getElementById("u_role").value;
+  var field = document.getElementById("sectField");
+  if(field) field.style.display = role==="purchase_manager" ? "block" : "none";
+}
+
+function togglePwd(id){
+  var el = document.getElementById(id);
+  if(el) el.type = el.type==="password" ? "text" : "password";
+}
+
+function saveUser(userId){
+  var alert = document.getElementById("userAlert");
+  var name  = gv("u_name");
+  var email = gv("u_email");
+  var role  = gv("u_role");
+  var pwd   = gv("u_pwd");
+  var isEdit = !!userId;
+
+  if(!name)           { showAlert(alert,"Name is required."); return; }
+  if(!email)          { showAlert(alert,"Email is required."); return; }
+  if(!role)           { showAlert(alert,"Role is required."); return; }
+  if(!isEdit && !pwd) { showAlert(alert,"Password is required for new users."); return; }
+  if(pwd && pwd.length<8) { showAlert(alert,"Password must be at least 8 characters."); return; }
+
+  /* Sections for PM */
+  var sections = "ALL";
+  if(role==="purchase_manager"){
+    var sel = document.getElementById("u_sections");
+    if(sel){
+      var picked = [];
+      for(var i=0;i<sel.options.length;i++){
+        if(sel.options[i].selected && sel.options[i].value!=="ALL")
+          picked.push(sel.options[i].value);
+      }
+      sections = picked.length>0 ? picked.join(",") : "ALL";
+    }
+  }
+
+  var body = isEdit
+    ? {action:"update_user",user_id:userId,name:name,role:role,sections_assigned:sections}
+    : {action:"create_user",name:name,email:email,password:pwd,role:role,sections_assigned:sections};
+  if(pwd) body.password = pwd;
+
+  setLoading("saveUserBtn","saveUserSpin",true);
+  hideAlert(alert);
+
+  api(body).then(function(res){
+    setLoading("saveUserBtn","saveUserSpin",false);
+    if(res.ok){
+      closeModal("userModal");
+      toast("User "+(isEdit?"updated":"created"),"","success");
+      api({action:"get_users"}).then(function(r){
+        if(r.ok){USERS=r.users||[];renderUsers();}
+      });
+    } else {
+      showAlert(alert,res.error||"Failed to save user.");
+    }
+  }).catch(function(){
+    setLoading("saveUserBtn","saveUserSpin",false);
+    showAlert(alert,"Connection error.");
+  });
+}
+
+function toggleUser(userId, activate){
+  if(!confirm((activate?"Activate":"Deactivate")+" this user?")) return;
+  api({action:"update_user",user_id:userId,is_active:activate?"TRUE":"FALSE"})
+    .then(function(res){
+      if(res.ok){
+        toast("User "+(activate?"activated":"deactivated"),"","success");
+        api({action:"get_users"}).then(function(r){
+          if(r.ok){USERS=r.users||[];renderUsers();}
+        });
+      } else {
+        toast(res.error||"Failed","","error");
+      }
+    });
+}
+
+/* ============================================================
+   SECTIONS
+   ============================================================ */
+function renderSections(){
+  var html = '<div class="fade-in">';
+  html += '<div class="sec-header">' +
+    '<div><div class="sec-title serif">Sections</div>' +
+    '<div class="sec-sub">'+SECTIONS.length+' sections configured</div></div>' +
+    (isSuperAdmin()
+      ? '<button class="btn btn-teal" onclick="openSectionModal()">+ Add Section</button>'
+      : '') +
+  '</div>';
+
+  if(SECTIONS.length===0){
+    html += '<div class="empty"><div class="empty-icon">🏷️</div><p>No sections added yet.</p></div>';
+  } else {
+    html += '<div class="table-card"><div class="table-wrap"><table>' +
+      '<thead><tr><th>Section Name</th><th>Type</th><th>Manager</th>' +
+      '<th>Manager Email</th><th>Status</th>' +
+      (isSuperAdmin()?'<th style="text-align:right">Actions</th>':'')+
+      '</tr></thead><tbody>';
+
+    SECTIONS.forEach(function(s){
+      var isActive = String(s.is_active).toUpperCase()==="TRUE";
+      html += '<tr>' +
+        '<td><strong>'+esc(s.section_name)+'</strong></td>' +
+        '<td><span class="badge-'+s.type+'">'+
+          (s.type==="sales"?"Sales":"Non-Sales")+'</span></td>' +
+        '<td class="td-muted">'+esc(s.manager_name||"—")+'</td>' +
+        '<td class="td-muted">'+esc(s.manager_email||"—")+'</td>' +
+        '<td><span class="'+(isActive?"badge-active":"badge-inactive")+'">'+
+          (isActive?"Active":"Inactive")+'</span></td>';
+
+      if(isSuperAdmin()){
+        html += '<td><div class="td-actions">' +
+          '<button class="btn btn-ghost btn-sm" onclick="openSectionModal(\''+esc(s.section_id)+'\')">Edit</button>' +
+          '<button class="btn btn-danger btn-sm" onclick="toggleSection(\''+esc(s.section_id)+'\','+!isActive+')">'+
+            (isActive?"Deactivate":"Activate")+'</button>' +
+        '</div></td>';
+      }
+      html += '</tr>';
+    });
+    html += '</tbody></table></div></div>';
+  }
+  html += '</div>';
+  document.getElementById("mainContent").innerHTML = html;
+}
+
+function openSectionModal(sectId){
+  var s = sectId ? SECTIONS.find(function(x){return x.section_id===sectId;}) : null;
+  var isEdit = !!s;
+
+  var html =
+    '<div class="modal-overlay" id="sectModal">' +
+    '<div class="modal">' +
+      '<div class="modal-header">' +
+        '<div><h3>'+(isEdit?"Edit Section":"New Section")+'</h3>' +
+        '<p>'+(isEdit?esc(s.section_name):"Add a new department or section")+'</p></div>' +
+        '<button class="modal-close" onclick="closeModal(\'sectModal\')">×</button>' +
+      '</div>' +
+      '<div class="modal-body">' +
+        '<div id="sectAlert" class="alert alert-error"></div>' +
+        '<div class="field-row">' +
+          '<div class="field"><label>Section Name <span class="req">*</span></label>' +
+            '<input id="s_name" type="text" value="'+esc(s?s.section_name:'')+'" placeholder="e.g. Sarees, Suits…"/></div>' +
+          '<div class="field"><label>Type <span class="req">*</span></label>' +
+            '<select id="s_type">' +
+              '<option value="sales"'+(s&&s.type==="sales"?" selected":"")+'>Sales</option>' +
+              '<option value="non_sales"'+(s&&s.type==="non_sales"?" selected":"")+'>Non-Sales</option>' +
+            '</select></div>' +
+        '</div>' +
+        '<div class="field-row">' +
+          '<div class="field"><label>Manager Name</label>' +
+            '<input id="s_mgrname" type="text" value="'+esc(s?s.manager_name:'')+'" placeholder="Purchase Manager name"/></div>' +
+          '<div class="field"><label>Manager Email</label>' +
+            '<input id="s_mgremail" type="email" value="'+esc(s?s.manager_email:'')+'" placeholder="pm@store.com"/>' +
+            '<p class="field-note">Divert alerts sent to this email</p></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="modal-footer">' +
+        '<button class="btn btn-ghost" onclick="closeModal(\'sectModal\')">Cancel</button>' +
+        '<button id="saveSectBtn" class="btn btn-teal" onclick="saveSection(\''+esc(sectId||'')+'\')">'+
+          '<span id="saveSectSpin" class="spinner"></span> '+(isEdit?"Update":"Add Section")+
+        '</button>' +
+      '</div>' +
+    '</div></div>';
+
+  document.getElementById("modalHost").innerHTML = html;
+}
+
+function saveSection(sectId){
+  var alert  = document.getElementById("sectAlert");
+  var name   = gv("s_name");
+  var type   = gv("s_type");
+  var isEdit = !!sectId;
+
+  if(!name){ showAlert(alert,"Section name is required."); return; }
+
+  var body = isEdit
+    ? {action:"update_section",section_id:sectId,section_name:name,type:type,
+        manager_name:gv("s_mgrname"),manager_email:gv("s_mgremail")}
+    : {action:"create_section",section_name:name,type:type,
+        manager_name:gv("s_mgrname"),manager_email:gv("s_mgremail")};
+
+  setLoading("saveSectBtn","saveSectSpin",true);
+  hideAlert(alert);
+
+  api(body).then(function(res){
+    setLoading("saveSectBtn","saveSectSpin",false);
+    if(res.ok){
+      closeModal("sectModal");
+      toast("Section "+(isEdit?"updated":"added"),"","success");
+      api({action:"get_sections"}).then(function(r){
+        if(r.ok){SECTIONS=r.sections||[];renderSections();}
+      });
+    } else {
+      showAlert(alert,res.error||"Failed.");
+    }
+  }).catch(function(){
+    setLoading("saveSectBtn","saveSectSpin",false);
+    showAlert(alert,"Connection error.");
+  });
+}
+
+function toggleSection(sectId, activate){
+  if(!confirm((activate?"Activate":"Deactivate")+" this section?")) return;
+  api({action:"update_section",section_id:sectId,is_active:activate?"TRUE":"FALSE"})
+    .then(function(res){
+      if(res.ok){
+        toast("Section "+(activate?"activated":"deactivated"),"","success");
+        api({action:"get_sections"}).then(function(r){
+          if(r.ok){SECTIONS=r.sections||[];renderSections();}
+        });
+      }
+    });
+}
+
+/* ============================================================
+   DIVERT REASONS
+   ============================================================ */
+function renderReasons(){
+  var html = '<div class="fade-in">';
+  html += '<div class="sec-header">' +
+    '<div><div class="sec-title serif">Divert Reasons</div>' +
+    '<div class="sec-sub">Preset reasons shown in the divert form</div></div>' +
+    '<button class="btn btn-teal" onclick="openReasonModal()">+ Add Reason</button>' +
+  '</div>';
+
+  if(REASONS.length===0){
+    html += '<div class="empty"><div class="empty-icon">📋</div><p>No reasons added yet.</p></div>';
+  } else {
+    html += '<div class="table-card"><div class="table-wrap"><table>' +
+      '<thead><tr><th>Reason ID</th><th>Reason Text</th>' +
+      '<th style="text-align:right">Actions</th></tr></thead><tbody>';
+
+    REASONS.forEach(function(r){
+      html += '<tr>' +
+        '<td class="td-muted" style="font-size:11px">'+esc(r.reason_id)+'</td>' +
+        '<td>'+esc(r.reason_text)+'</td>' +
+        '<td><div class="td-actions">' +
+          '<button class="btn btn-ghost btn-sm" onclick="openReasonModal(\''+esc(r.reason_id)+'\')">Edit</button>' +
+          '<button class="btn btn-danger btn-sm" onclick="deleteReason(\''+esc(r.reason_id)+'\')">Delete</button>' +
+        '</div></td>' +
+      '</tr>';
+    });
+    html += '</tbody></table></div></div>';
+  }
+  html += '</div>';
+  document.getElementById("mainContent").innerHTML = html;
+}
+
+function openReasonModal(reasonId){
+  var r = reasonId ? REASONS.find(function(x){return x.reason_id===reasonId;}) : null;
+  var isEdit = !!r;
+
+  var html =
+    '<div class="modal-overlay" id="reasonModal">' +
+    '<div class="modal">' +
+      '<div class="modal-header">' +
+        '<div><h3>'+(isEdit?"Edit Reason":"New Reason")+'</h3>' +
+        '<p>Divert reason shown in CRM form</p></div>' +
+        '<button class="modal-close" onclick="closeModal(\'reasonModal\')">×</button>' +
+      '</div>' +
+      '<div class="modal-body">' +
+        '<div id="reasonAlert" class="alert alert-error"></div>' +
+        '<div class="field"><label>Reason Text <span class="req">*</span></label>' +
+          '<input id="r_text" type="text" value="'+esc(r?r.reason_text:'')+'" ' +
+          'placeholder="e.g. Product out of stock"/></div>' +
+      '</div>' +
+      '<div class="modal-footer">' +
+        '<button class="btn btn-ghost" onclick="closeModal(\'reasonModal\')">Cancel</button>' +
+        '<button id="saveReasonBtn" class="btn btn-teal" onclick="saveReason(\''+esc(reasonId||'')+'\')">'+
+          '<span id="saveReasonSpin" class="spinner"></span> '+(isEdit?"Update":"Add Reason")+
+        '</button>' +
+      '</div>' +
+    '</div></div>';
+
+  document.getElementById("modalHost").innerHTML = html;
+  setTimeout(function(){ var el=document.getElementById("r_text"); if(el) el.focus(); },100);
+}
+
+function saveReason(reasonId){
+  var alert  = document.getElementById("reasonAlert");
+  var text   = gv("r_text");
+  var isEdit = !!reasonId;
+
+  if(!text){ showAlert(alert,"Reason text is required."); return; }
+
+  var body = isEdit
+    ? {action:"save_divert_reason",reason_id:reasonId,reason_text:text}
+    : {action:"save_divert_reason",reason_text:text};
+
+  setLoading("saveReasonBtn","saveReasonSpin",true);
+  api(body).then(function(res){
+    setLoading("saveReasonBtn","saveReasonSpin",false);
+    if(res.ok){
+      closeModal("reasonModal");
+      toast("Reason "+(isEdit?"updated":"added"),"","success");
+      api({action:"get_divert_reasons"}).then(function(r){
+        if(r.ok){REASONS=r.reasons||[];renderReasons();}
+      });
+    } else {
+      showAlert(alert,res.error||"Failed.");
+    }
+  }).catch(function(){
+    setLoading("saveReasonBtn","saveReasonSpin",false);
+    showAlert(alert,"Connection error.");
+  });
+}
+
+function deleteReason(reasonId){
+  if(!confirm("Delete this reason? It will no longer appear in the divert form.")) return;
+  api({action:"delete_divert_reason",reason_id:reasonId}).then(function(res){
+    if(res.ok){
+      toast("Reason deleted","","success");
+      api({action:"get_divert_reasons"}).then(function(r){
+        if(r.ok){REASONS=r.reasons||[];renderReasons();}
+      });
+    } else {
+      toast(res.error||"Failed","","error");
+    }
+  });
+}
+
+/* ============================================================
+   FEEDBACK QUESTIONS
+   ============================================================ */
+var qOptions = []; // current editing options array
+
+function renderQuestions(){
+  var html = '<div class="fade-in">';
+  html += '<div class="sec-header">' +
+    '<div><div class="sec-title serif">Feedback Questions</div>' +
+    '<div class="sec-sub">Max 7 questions · Changes reflect immediately in forms</div></div>' +
+    (QUESTIONS.length < 7
+      ? '<button class="btn btn-teal" onclick="openQModal()">+ Add Question</button>'
+      : '<span style="font-size:12px;color:var(--ink-30)">Max 7 reached</span>') +
+  '</div>';
+
+  if(QUESTIONS.length===0){
+    html += '<div class="empty"><div class="empty-icon">💬</div><p>No questions configured.</p></div>';
+  } else {
+    html += '<div class="table-card"><div class="table-wrap"><table>' +
+      '<thead><tr><th>#</th><th>Question</th><th>Options</th>' +
+      '<th>Mandatory</th><th style="text-align:right">Actions</th></tr></thead><tbody>';
+
+    QUESTIONS.forEach(function(q){
+      var mandatory = String(q.is_mandatory).toUpperCase()==="TRUE";
+      html += '<tr>' +
+        '<td class="td-muted" style="font-size:11px">'+esc(q.q_id)+'</td>' +
+        '<td style="max-width:220px"><strong>'+esc(q.q_text)+'</strong></td>' +
+        '<td class="td-muted" style="max-width:200px;font-size:12px">'+
+          esc((q.options||[]).join(", "))+'</td>' +
+        '<td><span class="'+(mandatory?"badge-active":"badge-inactive")+'">'+
+          (mandatory?"Yes":"No")+'</span></td>' +
+        '<td><div class="td-actions">' +
+          '<button class="btn btn-ghost btn-sm" onclick="openQModal(\''+esc(q.q_id)+'\')">Edit</button>' +
+          '<button class="btn btn-danger btn-sm" onclick="toggleQ(\''+esc(q.q_id)+'\',false)">Remove</button>' +
+        '</div></td>' +
+      '</tr>';
+    });
+    html += '</tbody></table></div></div>';
+  }
+  html += '</div>';
+  document.getElementById("mainContent").innerHTML = html;
+}
+
+function openQModal(qId){
+  var q = qId ? QUESTIONS.find(function(x){return x.q_id===qId;}) : null;
+  var isEdit = !!q;
+  qOptions = q ? (q.options||[]).slice() : [""];
+
+  renderQModal(qId, q, isEdit);
+}
+
+function renderQModal(qId, q, isEdit){
+  var optsHtml = '<div class="opts-list" id="optsList">';
+  qOptions.forEach(function(opt,i){
+    optsHtml += '<div class="opt-row">' +
+      '<input type="text" value="'+esc(opt)+'" placeholder="Option '+(i+1)+'" ' +
+      'oninput="qOptions['+i+']=this.value"/>' +
+      '<button class="opt-del" onclick="removeOpt('+i+')">×</button>' +
+    '</div>';
+  });
+  optsHtml += '</div>';
+
+  var html =
+    '<div class="modal-overlay" id="qModal">' +
+    '<div class="modal">' +
+      '<div class="modal-header">' +
+        '<div><h3>'+(isEdit?"Edit Question":"New Question")+'</h3>' +
+        '<p>Feedback form question</p></div>' +
+        '<button class="modal-close" onclick="closeModal(\'qModal\')">×</button>' +
+      '</div>' +
+      '<div class="modal-body">' +
+        '<div id="qAlert" class="alert alert-error"></div>' +
+        '<div class="field"><label>Question Text <span class="req">*</span></label>' +
+          '<input id="q_text" type="text" value="'+esc(q?q.q_text:'')+'" ' +
+          'placeholder="Enter the question…"/></div>' +
+        '<div class="field-row">' +
+          '<div class="field"><label>Mandatory?</label>' +
+            '<select id="q_mand">' +
+              '<option value="TRUE"'+(q&&String(q.is_mandatory).toUpperCase()==="TRUE"?" selected":"")+'>Yes</option>' +
+              '<option value="FALSE"'+(q&&String(q.is_mandatory).toUpperCase()!=="TRUE"?" selected":"")+'>No (Optional)</option>' +
+            '</select></div>' +
+          '<div class="field"><label>Display Order</label>' +
+            '<input id="q_order" type="number" min="0" value="'+esc(q?q.display_order:QUESTIONS.length+1)+'"/></div>' +
+        '</div>' +
+        '<div class="field"><label>Answer Options <span class="req">*</span></label>' +
+          optsHtml +
+          '<button class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="addOpt()">+ Add Option</button>' +
+          '<p class="field-note">Tip: Add "Others" as the last option to show an open text box.</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="modal-footer">' +
+        '<button class="btn btn-ghost" onclick="closeModal(\'qModal\')">Cancel</button>' +
+        '<button id="saveQBtn" class="btn btn-teal" onclick="saveQ(\''+esc(qId||'')+'\')">'+
+          '<span id="saveQSpin" class="spinner"></span> '+(isEdit?"Update":"Add Question")+
+        '</button>' +
+      '</div>' +
+    '</div></div>';
+
+  document.getElementById("modalHost").innerHTML = html;
+}
+
+function addOpt(){
+  qOptions.push("");
+  var q    = null;
+  var qId  = null;
+  renderQModal(qId, q, false);
+  // Refresh modal keeping existing values
+  var q_text  = gv("q_text");
+  var q_mand  = gv("q_mand");
+  var q_order = gv("q_order");
+  openQModal(null);
+  // Restore
+  setTimeout(function(){
+    var el = document.getElementById("q_text");
+    if(el && q_text) el.value = q_text;
+  },50);
+}
+
+function removeOpt(i){
+  qOptions.splice(i,1);
+  if(qOptions.length===0) qOptions = [""];
+  var q_text  = gv("q_text");
+  var q_mand  = gv("q_mand");
+  var q_order = gv("q_order");
+  // Re-render options only
+  var list = document.getElementById("optsList");
+  if(list){
+    var html = "";
+    qOptions.forEach(function(opt,j){
+      html += '<div class="opt-row">' +
+        '<input type="text" value="'+esc(opt)+'" placeholder="Option '+(j+1)+'" ' +
+        'oninput="qOptions['+j+']=this.value"/>' +
+        '<button class="opt-del" onclick="removeOpt('+j+')">×</button>' +
+      '</div>';
+    });
+    list.innerHTML = html;
+  }
+}
+
+function saveQ(qId){
+  var alert  = document.getElementById("qAlert");
+  var text   = gv("q_text");
+  var mand   = gv("q_mand");
+  var order  = gv("q_order");
+  var isEdit = !!qId;
+
+  if(!text){ showAlert(alert,"Question text is required."); return; }
+
+  // Collect options from inputs
+  var inputs = document.querySelectorAll("#optsList input");
+  var opts   = [];
+  inputs.forEach(function(inp){ if(inp.value.trim()) opts.push(inp.value.trim()); });
+  if(opts.length < 2){ showAlert(alert,"At least 2 options are required."); return; }
+
+  var body = {
+    action:        "save_fq",
+    q_text:        text,
+    options:       opts,
+    is_mandatory:  mand,
+    display_order: Number(order)||0,
+    is_active:     "TRUE",
+  };
+  if(qId) body.q_id = qId;
+
+  setLoading("saveQBtn","saveQSpin",true);
+  hideAlert(alert);
+
+  api(body).then(function(res){
+    setLoading("saveQBtn","saveQSpin",false);
+    if(res.ok){
+      closeModal("qModal");
+      toast("Question "+(isEdit?"updated":"added"),"","success");
+      api({action:"get_feedback_questions"}).then(function(r){
+        if(r.ok){QUESTIONS=r.questions||[];renderQuestions();}
+      });
+    } else {
+      showAlert(alert,res.error||"Failed.");
+    }
+  }).catch(function(){
+    setLoading("saveQBtn","saveQSpin",false);
+    showAlert(alert,"Connection error.");
+  });
+}
+
+function toggleQ(qId, active){
+  if(!confirm("Remove this question from the feedback form?")) return;
+  api({action:"save_fq",q_id:qId,is_active:"FALSE"}).then(function(res){
+    if(res.ok){
+      toast("Question removed","","success");
+      api({action:"get_feedback_questions"}).then(function(r){
+        if(r.ok){QUESTIONS=r.questions||[];renderQuestions();}
+      });
+    }
+  });
+}
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+function renderSettings(){
+  var s = SETTINGS;
+  var html = '<div class="fade-in">';
+
+  html += '<div class="settings-card">' +
+    '<div class="settings-card-title">Company Information</div>' +
+    '<div class="field-row">' +
+      '<div class="field"><label>Company Name</label>' +
+        '<input id="set_name" type="text" value="'+esc(s.company_name||'')+'"/></div>' +
+      '<div class="field"><label>Logo URL</label>' +
+        '<input id="set_logo" type="url" value="'+esc(s.company_logo_url||'')+'" placeholder="https://…"/></div>' +
+    '</div>' +
+  '</div>';
+
+  html += '<div class="settings-card">' +
+    '<div class="settings-card-title">🕐 Operating Hours</div>' +
+    '<div class="field-row">' +
+      '<div class="field"><label>Opens At</label>' +
+        '<input id="set_start" type="time" value="'+esc(s.operating_start||'10:00')+'"/></div>' +
+      '<div class="field"><label>Closes At</label>' +
+        '<input id="set_end" type="time" value="'+esc(s.operating_end||'22:00')+'"/></div>' +
+    '</div>' +
+    '<div class="field-row">' +
+      '<div class="field"><label>Footfall Entry Grace (minutes)</label>' +
+        '<input id="set_grace" type="number" min="0" max="60" value="'+esc(s.footfall_grace_min||'30')+'"/>' +
+        '<p class="field-note">How long after slot end staff can submit</p></div>' +
+      '<div class="field"><label>Edit Cutoff Time (next day)</label>' +
+        '<input id="set_cutoff" type="time" value="'+esc(s.footfall_edit_cutoff||'10:30')+'"/>' +
+        '<p class="field-note">Admin edit window next morning</p></div>' +
+    '</div>' +
+  '</div>';
+
+  html += '<div class="settings-card">' +
+    '<div class="settings-card-title">📧 Day End Report (DER)</div>' +
+    '<div class="field"><label>DER Email Address</label>' +
+      '<input id="set_der_email" type="email" value="'+esc(s.der_email||'')+'" placeholder="management@store.com"/>' +
+      '<p class="field-note">DER will be emailed to this address when Admin clicks Send DER</p></div>' +
+    '<div class="field"><label>WhatsApp Note <span class="opt">Optional</span></label>' +
+      '<input id="set_der_wa" type="text" value="'+esc(s.der_whatsapp_note||'')+'" placeholder="Please share this DER on the management WhatsApp group"/>' +
+      '<p class="field-note">This note is appended at the bottom of the DER email</p></div>' +
+  '</div>';
+  html += '<div id="setSuccess" class="alert alert-success"></div>';
+  html += '<div style="display:flex;justify-content:flex-end">' +
+    '<button id="saveSetBtn" class="btn btn-teal" onclick="saveSettings()">' +
+      '<span id="saveSetSpin" class="spinner"></span> Save Settings' +
+    '</button>' +
+  '</div>';
+
+  html += '</div>';
+  document.getElementById("mainContent").innerHTML = html;
+}
+
+function saveSettings(){
+  var errAlert = document.getElementById("setAlert");
+  var sucAlert = document.getElementById("setSuccess");
+  var start = gv("set_start"), end = gv("set_end");
+  if(start>=end){ showAlert(errAlert,"Opening time must be before closing time."); return; }
+
+  setLoading("saveSetBtn","saveSetSpin",true);
+  hideAlert(errAlert); hideAlert(sucAlert);
+
+  api({action:"update_settings",settings:{
+    company_name:         gv("set_name"),
+    company_logo_url:     gv("set_logo"),
+    operating_start:      start,
+    operating_end:        end,
+    footfall_grace_min:   gv("set_grace"),
+    footfall_edit_cutoff: gv("set_cutoff"),
+    last_slot_cutoff:     gv("set_cutoff"),
+    der_email:            gv("set_der_email"),
+    der_whatsapp_note:    gv("set_der_wa"),
+  }}).then(function(res){
+    setLoading("saveSetBtn","saveSetSpin",false);
+    if(res.ok){
+      showAlert(sucAlert,"Settings saved successfully.");
+      api({action:"get_settings"}).then(function(r){
+        if(r.ok) SETTINGS=r.settings||{};
+      });
+    } else {
+      showAlert(errAlert,res.error||"Failed to save.");
+    }
+  }).catch(function(){
+    setLoading("saveSetBtn","saveSetSpin",false);
+    showAlert(errAlert,"Connection error.");
+  });
+}
+
+/* ============================================================
+   SHARED HELPERS
+   ============================================================ */
+function closeModal(id){
+  var el = document.getElementById(id);
+  if(el) el.remove();
+}
+
+function gv(id){ var e=document.getElementById(id); return e?e.value.trim():""; }
+
+function showAlert(el,msg){
+  if(!el)return; el.textContent=msg; el.classList.add("show");
+  el.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function hideAlert(el){ if(el) el.classList.remove("show"); }
+
+function setLoading(btnId,spinId,on){
+  var btn=document.getElementById(btnId),spin=document.getElementById(spinId);
+  if(btn) btn.disabled=on;
+  if(spin) spin.classList.toggle("show",on);
+}
+
+function toast(title,sub,type){
+  var el=document.createElement("div");
+  el.style.cssText="position:fixed;top:16px;right:16px;z-index:999;"+
+    "background:"+(type==="success"?"var(--green)":"var(--crimson)")+";color:#fff;"+
+    "padding:12px 16px;border-radius:10px;font-size:13px;font-weight:500;"+
+    "box-shadow:0 4px 20px rgba(0,0,0,.2);max-width:300px;font-family:'DM Sans',sans-serif";
+  el.innerHTML=title+(sub?'<div style="font-size:11px;opacity:.8;margin-top:3px">'+sub+'</div>':"");
+  document.body.appendChild(el);
+  setTimeout(function(){el.style.opacity="0";el.style.transition="opacity .3s";
+    setTimeout(function(){el.remove();},300);},3000);
+}
+
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;")
+    .replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+/* ── Start ── */
+boot();
+</script>
+
+
+<style>
+#google_translate_element .goog-te-gadget-simple{
+  background:var(--navy,#B5122A)!important;
+  border:1.5px solid var(--gold-b,#FFD6D9)!important;
+  border-radius:8px!important;
+  padding:6px 12px!important;
+  box-shadow:0 4px 16px rgba(0,0,0,.2)!important;
+}
+#google_translate_element .goog-te-gadget-simple span,
+#google_translate_element .goog-te-gadget-simple a{
+  color:#ffffff!important;
+  font-size:12px!important;
+  font-family:'DM Sans',Arial,sans-serif!important;
+  font-weight:500!important;
+  text-decoration:none!important;
+}
+#google_translate_element .goog-te-gadget-simple .goog-te-menu-value:hover{
+  text-decoration:none!important;
+}
+.goog-te-banner-frame{display:none!important}
+body{top:0!important}
+</style>
+
+
+<!-- Custom Language Selector -->
+<div id="langBtn" onclick="toggleLangMenu()" style="position:fixed;bottom:20px;right:20px;z-index:9999;
+  background:#B5122A;border:1.5px solid #FFD6D9;border-radius:10px;
+  padding:8px 14px;cursor:pointer;display:flex;align-items:center;gap:7px;
+  box-shadow:0 4px 16px rgba(0,0,0,.25);font-family:'DM Sans',Arial,sans-serif">
+  <span style="font-size:16px">🌐</span>
+  <span id="langLabel" style="font-size:12px;font-weight:500;color:#fff">Language</span>
+  <span style="font-size:10px;color:#FFD6D9">▲</span>
+</div>
+
+<div id="langMenu" style="position:fixed;bottom:62px;right:20px;z-index:9998;
+  background:#B5122A;border:1.5px solid #FFD6D9;border-radius:10px;
+  overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.3);
+  display:none;min-width:180px;font-family:'DM Sans',Arial,sans-serif">
+  <div style="padding:8px 0">
+    <div onclick="setLang('en','English')"         class="lang-opt">English</div>
+    <div onclick="setLang('ta','தமிழ்')"           class="lang-opt">தமிழ் (Tamil)</div>
+    <div onclick="setLang('hi','हिन्दी')"          class="lang-opt">हिन्दी (Hindi)</div>
+    <div onclick="setLang('kn','ಕನ್ನಡ')"          class="lang-opt">ಕನ್ನಡ (Kannada)</div>
+    <div onclick="setLang('te','తెలుగు')"          class="lang-opt">తెలుగు (Telugu)</div>
+    <div onclick="setLang('ml','മലയാളം')"         class="lang-opt">മലയാളം (Malayalam)</div>
+    <div onclick="setLang('mr','मराठी')"           class="lang-opt">मराठी (Marathi)</div>
+  </div>
+</div>
+
+<style>
+.lang-opt{padding:10px 18px;font-size:13px;color:rgba(255,255,255,.8);cursor:pointer;
+  transition:background .15s;line-height:1.4}
+.lang-opt:hover{background:rgba(181,18,42,.25);color:#fff}
+.goog-te-banner-frame{display:none!important}
+body{top:0!important}
+</style>
+
+<!-- Google Translate (hidden engine) -->
+<div id="google_translate_element" style="display:none"></div>
+<script type="text/javascript">
+function googleTranslateElementInit(){
+  new google.translate.TranslateElement({
+    pageLanguage:'en',
+    includedLanguages:'en,ta,hi,kn,te,ml,mr',
+    autoDisplay:false
+  },'google_translate_element');
+}
+function toggleLangMenu(){
+  var m=document.getElementById('langMenu');
+  var open=m.style.display==='block';
+  m.style.display=open?'none':'block';
+  document.getElementById('langBtn').querySelector('span:last-child').textContent=open?'▲':'▼';
+}
+function setLang(code,label){
+  // Set cookie for Google Translate
+  var expires=new Date();
+  expires.setFullYear(expires.getFullYear()+1);
+  document.cookie='googtrans=/en/'+code+';expires='+expires.toUTCString()+';path=/';
+  document.cookie='googtrans=/en/'+code+';expires='+expires.toUTCString()+';path=/;domain='+location.hostname;
+  document.getElementById('langLabel').textContent=label;
+  document.getElementById('langMenu').style.display='none';
+  document.getElementById('langBtn').querySelector('span:last-child').textContent='▲';
+  // Store preference
+  try{localStorage.setItem('crm_lang',code);localStorage.setItem('crm_lang_label',label);}catch(e){}
+  location.reload();
+}
+// Restore last language label
+(function(){
+  try{
+    var lbl=localStorage.getItem('crm_lang_label');
+    if(lbl) document.getElementById('langLabel').textContent=lbl;
+  }catch(e){}
+  // Close menu on outside click
+  document.addEventListener('click',function(e){
+    var btn=document.getElementById('langBtn');
+    var menu=document.getElementById('langMenu');
+    if(btn&&menu&&!btn.contains(e.target)&&!menu.contains(e.target)){
+      menu.style.display='none';
+      btn.querySelector('span:last-child').textContent='▲';
+    }
+  });
+})();
+</script>
+<script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+</body>
+</html>

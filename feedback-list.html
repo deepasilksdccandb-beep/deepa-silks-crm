@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<script src="config.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+<title>Feedback List — Retail CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#B5122A;--navy-d:#8A0D20;--navy-l:#FDECEE;
+  --gold:#7D0B1D;--gold-b:#FFD6D9;--gold-d:#5E0815;--gold-l:#FFF1F2;--amber:#B7791F;--amber-d:#8A5A12;--amber-l:#FEF3C7;
+  --crimson:#C0392B;--crimson-l:#FEE2E2;
+  --green:#1E7A1E;--green-l:#D1FAE5;
+  --orange:#B45309;--orange-l:#FEF3C7;
+  --ink:#1A1A2E;--ink-60:rgba(26,26,46,.6);--ink-30:rgba(26,26,46,.3);
+  --ivory:#FAF7F7;--white:#FFFFFF;--surface:#F4F1F1;--border:#EBE4E4;
+  --radius:12px;--radius-sm:8px;
+  --shadow:0 2px 12px rgba(26,26,46,.08);--shadow-md:0 4px 24px rgba(26,26,46,.12);
+}
+html,body{min-height:100%;background:var(--ivory);color:var(--ink);
+  font-family:'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:0;outline:0}
+input,select,textarea{font-family:inherit;outline:0}
+
+/* ── Top bar ── */
+.back-bar{background:var(--navy);padding:14px 24px;display:flex;align-items:center;
+  gap:12px;position:sticky;top:0;z-index:50}
+.back-btn{background:rgba(255,255,255,.15);color:#fff;padding:7px 14px;
+  border-radius:var(--radius-sm);font-size:13px;font-weight:500;
+  transition:background .15s}
+.back-btn:hover{background:rgba(255,255,255,.25)}
+.bar-title{font-family:'DM Serif Display',serif;font-size:18px;color:#fff;flex:1}
+
+/* ── Tabs ── */
+.tab-bar{background:var(--white);border-bottom:1px solid var(--border);
+  padding:0 24px;display:flex;gap:0;position:sticky;top:53px;z-index:41}
+.tab-btn{padding:12px 18px;font-size:13px;font-weight:500;color:var(--ink-60);
+  cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;
+  display:flex;align-items:center;gap:6px;background:none;border-top:0;border-left:0;border-right:0}
+.tab-btn.active{color:var(--navy);border-bottom-color:var(--navy)}
+.tab-badge{padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700}
+.tab-badge.red{background:var(--crimson-l);color:var(--crimson)}
+.tab-badge.navy{background:var(--navy-l);color:var(--navy)}
+
+/* ── Call Queue ── */
+.cq-header-strip{background:var(--white);border-bottom:1px solid var(--border);
+  padding:10px 24px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cq-filter-btn{padding:6px 14px;border-radius:999px;font-size:12px;font-weight:500;
+  border:1.5px solid var(--border);color:var(--ink-60);cursor:pointer;background:var(--white)}
+.cq-filter-btn.active-neg{background:var(--crimson);color:#fff;border-color:var(--crimson)}
+.cq-filter-btn.active-pos{background:var(--green);color:#fff;border-color:var(--green)}
+.cq-filter-btn.active-done{background:var(--navy);color:#fff;border-color:var(--navy)}
+.cq-filter-btn.active-all{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+.cq-card{background:var(--white);border-radius:var(--radius);
+  border:1px solid var(--border);box-shadow:var(--shadow);
+  margin-bottom:10px;overflow:hidden}
+.cq-card.neg{border-left:4px solid var(--crimson)}
+.cq-card.pos{border-left:4px solid var(--green)}
+.cq-card.done{border-left:4px solid #9CA3AF;opacity:.7}
+
+.cq-card-top{padding:12px 16px;display:flex;align-items:center;gap:10px}
+.cq-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.cq-info{flex:1;min-width:0}
+.cq-name{font-size:14px;font-weight:500;color:var(--ink)}
+.cq-issues{font-size:11px;color:var(--crimson);margin-top:2px}
+.cq-positive-txt{font-size:11px;color:var(--green);margin-top:2px}
+.cq-meta{font-size:11px;color:var(--ink-60);margin-top:3px}
+
+.cq-action-btn{padding:8px 16px;border-radius:var(--radius-sm);
+  font-size:12px;font-weight:500;border:0;cursor:pointer;white-space:nowrap}
+.cq-action-btn.neg{background:var(--crimson);color:#fff}
+.cq-action-btn.pos{background:var(--green);color:#fff}
+.cq-action-btn.done-btn{background:var(--surface);color:#9CA3AF;
+  border:1px solid var(--border);font-size:11px}
+.wa-btn{width:34px;height:34px;border-radius:50%;background:#25D366;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;border:0;flex-shrink:0;text-decoration:none;transition:opacity .15s}
+.wa-btn:hover{opacity:.85}
+.wa-btn.wa-sent{background:#9CA3AF;pointer-events:none}
+.call-direct-btn{display:flex;align-items:center;gap:6px;padding:9px 16px;
+  border-radius:var(--radius-sm);background:var(--green-l);color:var(--green);
+  font-size:13px;font-weight:600;text-decoration:none;border:1.5px solid var(--green);
+  margin-bottom:10px}
+.call-direct-btn:hover{background:var(--green);color:#fff}
+
+.cq-expand{border-top:1px solid var(--border);background:var(--surface)}
+.neg-issues-box{background:var(--crimson-l);border-radius:var(--radius-sm);
+  padding:10px 14px;margin:12px;border:1px solid rgba(192,57,43,.15)}
+.neg-issues-title{font-size:10px;font-weight:700;color:var(--crimson);
+  text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.neg-issue-row{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.neg-issue-row:last-child{margin-bottom:0}
+.neg-issue-q{font-size:12px;color:var(--ink);flex:1}
+.neg-issue-arrow{font-size:11px;color:var(--ink-30)}
+.neg-issue-ans{font-size:12px;font-weight:600;color:var(--crimson)}
+
+.call-status-section{padding:0 12px 12px}
+.call-status-lbl{font-size:10px;font-weight:700;color:var(--ink-60);
+  text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.call-status-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.cs-btn{padding:9px 8px;border-radius:var(--radius-sm);font-size:12px;font-weight:500;
+  border:1.5px solid var(--border);background:var(--white);color:var(--ink-60);
+  cursor:pointer;text-align:center;transition:all .15s}
+.cs-btn.sel-resolved{background:var(--green-l);border-color:var(--green);color:var(--green)}
+.cs-btn.sel-will_visit{background:var(--navy-l);border-color:var(--navy);color:var(--navy)}
+.cs-btn.sel-no_answer{background:var(--amber-l);border-color:var(--amber);color:var(--amber)}
+.cs-btn.sel-not_reachable{background:var(--surface);border-color:#9CA3AF;color:#9CA3AF}
+.cs-btn.sel-not_satisfied{background:var(--crimson-l);border-color:var(--crimson);color:var(--crimson)}
+.cs-btn.sel-thanked{background:var(--green-l);border-color:var(--green);color:var(--green)}
+.cs-btn.span2{grid-column:span 2}
+
+.cq-note{width:100%;padding:9px 12px;border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);font-size:13px;resize:none;height:60px;
+  font-family:inherit;background:var(--white);color:var(--ink);margin-bottom:10px}
+.cq-note:focus{border-color:var(--navy);outline:none}
+.cq-followup{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cq-followup label{font-size:12px;color:var(--ink-60)}
+.cq-save-btn{width:100%;padding:11px;border-radius:var(--radius-sm);
+  background:var(--navy);color:#fff;font-size:13px;font-weight:500;border:0;cursor:pointer}
+.cq-save-btn:disabled{opacity:.5;cursor:not-allowed}
+.done-badge{padding:4px 12px;border-radius:999px;font-size:11px;font-weight:600}
+.attempt-badge{padding:3px 8px;border-radius:999px;font-size:10px;font-weight:600;
+  background:var(--gold-l);color:var(--gold);margin-top:4px;display:inline-block}
+.escalated-badge{padding:3px 8px;border-radius:999px;font-size:10px;font-weight:700;
+  background:var(--crimson-l);color:var(--crimson);margin-top:4px;display:inline-block}
+
+.filter-select,.filter-input{padding:7px 12px;border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);font-size:12px;color:var(--ink);
+  background:var(--white);font-family:inherit}
+.filter-select{appearance:none;padding-right:28px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231A1A2E' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center}
+.filter-select:focus,.filter-input:focus{border-color:var(--navy);outline:none}
+.btn-filter{padding:7px 16px;border-radius:var(--radius-sm);background:var(--navy);
+  color:#fff;font-size:12px;font-weight:500;border:0;cursor:pointer;font-family:inherit}
+.count-label{font-size:12px;color:var(--ink-30);margin-left:auto}
+
+/* ── Main ── */
+.main{max-width:860px;margin:0 auto;padding:20px 20px 60px}
+
+/* ── Feedback cards ── */
+.fb-list{display:flex;flex-direction:column;gap:10px}
+.fb-card{background:var(--white);border-radius:var(--radius);
+  border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;
+  transition:box-shadow .15s}
+.fb-card:hover{box-shadow:var(--shadow-md)}
+
+.fb-header{padding:14px 18px;display:flex;align-items:flex-start;gap:12px;
+  cursor:pointer;border-bottom:1px solid transparent;transition:border .15s}
+.fb-header.expanded{border-bottom-color:var(--border)}
+.fb-main{flex:1;min-width:0}
+.fb-area{font-size:15px;font-weight:500;color:var(--ink);margin-bottom:3px}
+.fb-meta{font-size:12px;color:var(--ink-60);display:flex;flex-wrap:wrap;gap:8px}
+.fb-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+
+/* ── Status pills ── */
+.status-pill{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.pill-new{background:var(--navy-l);color:var(--navy)}
+.pill-reviewed{background:var(--amber-l);color:var(--amber-d)}
+.pill-action_taken{background:var(--orange-l);color:var(--orange)}
+.pill-closed{background:var(--green-l);color:var(--green)}
+
+/* ── Source badge ── */
+.source-badge{font-size:10px;padding:2px 8px;border-radius:999px;font-weight:500}
+.src-staff{background:var(--navy-l);color:var(--navy)}
+.src-qr{background:var(--gold-l);color:var(--gold-d)}
+
+/* ── Expand body ── */
+.fb-body{padding:16px 18px;display:none}
+.fb-body.open{display:block}
+
+/* ── Answer grid ── */
+.ans-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:8px;margin-bottom:14px}
+.ans-item{background:var(--surface);border-radius:var(--radius-sm);padding:10px 12px}
+.ans-label{font-size:10px;font-weight:500;color:var(--ink-30);
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.ans-val{font-size:13px;font-weight:500;color:var(--ink)}
+
+/* ── Voice box ── */
+.voice-box{background:var(--gold-l);border-left:3px solid var(--gold);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  padding:10px 14px;margin-bottom:14px;font-size:13px;
+  color:var(--ink);line-height:1.5}
+
+/* ── Personal details ── */
+.personal-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.personal-item{font-size:12px;color:var(--ink-60);
+  background:var(--surface);padding:4px 10px;border-radius:999px}
+
+/* ── Action taken section ── */
+.action-taken-box{background:var(--green-l);border-radius:var(--radius-sm);
+  padding:12px 14px;margin-bottom:14px;border:1px solid rgba(30,122,30,.2)}
+.action-taken-title{font-size:11px;font-weight:600;color:var(--green);
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.action-taken-text{font-size:13px;color:var(--ink);margin-bottom:4px}
+.action-taken-meta{font-size:11px;color:var(--ink-30)}
+
+/* ── Update panel ── */
+.update-panel{border-top:1px solid var(--border);padding-top:14px;margin-top:4px}
+.update-panel-title{font-size:11px;font-weight:500;color:var(--ink-60);
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.update-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.upd-field{flex:1;min-width:160px}
+.upd-field label{display:block;font-size:11px;font-weight:500;color:var(--ink-60);
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.upd-field select,.upd-field textarea{
+  width:100%;padding:9px 12px;border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);font-size:13px;color:var(--ink);
+  background:var(--white);font-family:inherit}
+.upd-field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231A1A2E' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+.upd-field select:focus,.upd-field textarea:focus{border-color:var(--navy);outline:none}
+.upd-field textarea{resize:none;height:68px}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;
+  transition:transform .15s;cursor:pointer;border:0;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:none;filter:brightness(.95)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-ghost{background:transparent;color:var(--ink-60);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--surface)}
+.btn-sm{padding:6px 14px;font-size:12px}
+
+/* ── Alert ── */
+.alert{padding:9px 13px;border-radius:var(--radius-sm);font-size:12px;
+  margin-bottom:10px;display:none}
+.alert.show{display:block}
+.alert-error{background:var(--crimson-l);color:var(--crimson)}
+.alert-success{background:var(--green-l);color:var(--green)}
+
+/* ── Spinner ── */
+.spinner{width:13px;height:13px;border:2px solid rgba(255,255,255,.3);
+  border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none}
+.spinner.show{display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Stats row ── */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  gap:10px;margin-bottom:20px}
+.stat-card{background:var(--white);border-radius:var(--radius);
+  border:1px solid var(--border);padding:14px;box-shadow:var(--shadow)}
+.stat-lbl{font-size:10px;font-weight:500;color:var(--ink-60);
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.stat-val{font-family:'DM Serif Display',serif;font-size:26px;line-height:1}
+.stat-val.navy{color:var(--ink)}
+.stat-val.gold{color:var(--amber-d)}
+.stat-val.green{color:var(--green)}
+.stat-val.orange{color:var(--orange)}
+
+/* ── Empty ── */
+.empty{text-align:center;padding:48px 24px;color:var(--ink-60)}
+.empty-icon{font-size:36px;margin-bottom:10px}
+
+.fade-in{animation:fadeIn .3s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<div class="back-bar">
+  <button class="back-btn" onclick="goBack()">← Back</button>
+  <img src="logo.png"
+    style="height:32px;width:32px;object-fit:contain;border-radius:6px;background:#fff;padding:2px;flex-shrink:0"/>
+  <div class="bar-title" id="pageTitle">Feedback List</div>
+</div>
+
+<!-- Tab bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" id="tab-feedback" onclick="switchTab('feedback')">
+    All Feedback
+    <span class="tab-badge navy" id="tbFeedback">—</span>
+  </button>
+  <button class="tab-btn" id="tab-callqueue" onclick="switchTab('callqueue')">
+    📞 Call Queue
+    <span class="tab-badge red" id="tbCallQueue">—</span>
+  </button>
+</div>
+
+<!-- Feedback List filters -->
+<div id="feedbackFilterBar" class="filter-bar" style="top:97px">
+  <span style="font-size:12px;color:var(--ink-60);font-weight:500">Filter:</span>
+  <input type="date" id="filterDate" class="filter-input" onchange="applyFilter()"/>
+  <select id="filterStatus" class="filter-select" onchange="applyFilter()">
+    <option value="">All Status</option>
+    <option value="new">New</option>
+    <option value="reviewed">Reviewed</option>
+    <option value="action_taken">Action Taken</option>
+    <option value="closed">Closed</option>
+  </select>
+  <button class="btn-filter" onclick="loadFeedback()">↺ Refresh</button>
+  <span class="count-label" id="countLabel">Loading…</span>
+</div>
+
+<!-- Call Queue filters -->
+<div id="cqFilterBar" class="cq-header-strip" style="display:none;position:sticky;top:97px;z-index:40;background:var(--white)">
+  <input type="date" id="cqDate" class="filter-input" onchange="loadCallQueue()"/>
+  <button class="cq-filter-btn active-all" id="cqf-all"      onclick="setCQFilter('all')">All</button>
+  <button class="cq-filter-btn"            id="cqf-negative" onclick="setCQFilter('negative')">🔴 Negative</button>
+  <button class="cq-filter-btn"            id="cqf-positive" onclick="setCQFilter('positive')">🟢 Positive</button>
+  <button class="cq-filter-btn"            id="cqf-done"     onclick="setCQFilter('done')">✅ Done</button>
+  <button class="btn-filter" onclick="loadCallQueue()">↺ Refresh</button>
+  <span class="count-label" id="cqCountLabel"></span>
+</div>
+
+<div class="main" id="mainContent">
+  <div style="text-align:center;padding:48px;color:var(--ink-60)">⏳ Loading feedback…</div>
+</div>
+
+
+<!-- Powered by C&B Consulting & Beyond -->
+<div class="cb-powered" style="text-align:center;padding:22px 20px 76px">
+  <div style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-family:'DM Sans',system-ui,sans-serif;color:rgba(26,26,46,.5);margin-bottom:8px">Powered by</div>
+  <img src="cnb-logo.png" alt="C&amp;B Consulting &amp; Beyond" style="height:28px;width:auto;display:inline-block"/>
+</div>
+<script>
+/* ── Config ── */
+var API_URL = CRM_API_URL;
+if(deepaIsPlaceholder(API_URL)) deepaNotConnected();
+
+/* ── Session ── */
+var SESSION = null;
+function getSession(){
+  var t=sessionStorage.getItem("crm_token"),u=sessionStorage.getItem("crm_user");
+  if(!t||!u) return null;
+  try{return{token:t,user:JSON.parse(u)};}catch(e){return null;}
+}
+
+/* ── Tab state ── */
+var currentTab = "feedback";
+
+function switchTab(tab) {
+  currentTab = tab;
+  // Update tab buttons
+  document.getElementById("tab-feedback").classList.toggle("active", tab==="feedback");
+  document.getElementById("tab-callqueue").classList.toggle("active", tab==="callqueue");
+  // Show/hide filter bars
+  document.getElementById("feedbackFilterBar").style.display  = tab==="feedback"  ? "flex" : "none";
+  document.getElementById("cqFilterBar").style.display        = tab==="callqueue" ? "flex" : "none";
+  // Load content
+  if(tab==="feedback")  applyFilter();
+  if(tab==="callqueue") loadCallQueue();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   CALL QUEUE
+   ══════════════════════════════════════════════════════════════ */
+var ALL_QUEUE  = [];
+var cqFilter   = "all";
+var cqExpanded = null;
+var cqSelected = {}; // feedback_id → selected call status
+
+function setCQFilter(f) {
+  cqFilter = f;
+  ["all","negative","positive","done"].forEach(function(k) {
+    var btn = document.getElementById("cqf-"+k);
+    if(!btn) return;
+    btn.className = "cq-filter-btn" + (k===f ? " active-"+(k==="negative"?"neg":k==="positive"?"pos":k==="done"?"done":"all") : "");
+  });
+  renderQueue();
+}
+
+function loadCallQueue() {
+  document.getElementById("mainContent").innerHTML =
+    '<div style="text-align:center;padding:48px;color:var(--ink-60)">⏳ Loading call queue…</div>';
+  var date = document.getElementById("cqDate").value;
+  var body = {action:"get_call_queue"};
+  if(date){var p=date.split("-");body.date=p[2]+"/"+p[1]+"/"+p[0];}
+  api(body).then(function(res){
+    if(res.ok){
+      ALL_QUEUE = res.queue||[];
+      // Update badge
+      var pending = ALL_QUEUE.filter(function(q){return !q.is_done;}).length;
+      var tbCQ = document.getElementById("tbCallQueue");
+      if(tbCQ) tbCQ.textContent = pending;
+      renderQueue();
+    } else {
+      document.getElementById("mainContent").innerHTML =
+        '<div style="text-align:center;padding:48px;color:var(--crimson)">'+esc(res.error||"Error")+'</div>';
+    }
+  });
+}
+
+function filteredQueue() {
+  if(cqFilter==="all")      return ALL_QUEUE;
+  if(cqFilter==="negative") return ALL_QUEUE.filter(function(q){return q.call_type==="negative"&&!q.is_done;});
+  if(cqFilter==="positive") return ALL_QUEUE.filter(function(q){return q.call_type==="positive"&&!q.is_done;});
+  if(cqFilter==="done")     return ALL_QUEUE.filter(function(q){return q.is_done;});
+  return ALL_QUEUE;
+}
+
+function renderQueue() {
+  var list = filteredQueue();
+  var cl   = document.getElementById("cqCountLabel");
+  if(cl) cl.textContent = list.length+" entries";
+
+  if(list.length===0){
+    document.getElementById("mainContent").innerHTML =
+      '<div style="text-align:center;padding:48px">' +
+      '<div style="font-size:36px">✅</div>' +
+      '<div style="font-size:16px;font-weight:500;margin-top:12px;color:var(--ink)">All calls done!</div>' +
+      '<div style="font-size:13px;color:var(--ink-60);margin-top:6px">No pending calls in this filter</div>' +
+      '</div>';
+    return;
+  }
+
+  var html = '<div style="padding:16px">';
+  list.forEach(function(q){ html += renderQueueCard(q); });
+  html += '</div>';
+  document.getElementById("mainContent").innerHTML = html;
+}
+
+function renderQueueCard(q) {
+  var isExp  = cqExpanded === q.feedback_id;
+  var isDone = q.is_done;
+  var isNeg  = q.call_type === "negative";
+  var cardCls= isDone ? "done" : isNeg ? "neg" : "pos";
+  var dotCol = isDone ? "#9CA3AF" : isNeg ? "var(--crimson)" : "var(--green)";
+
+  var html = '<div class="cq-card '+cardCls+'" id="cqc_'+esc(q.feedback_id)+'">';
+
+  // Top row
+  html += '<div class="cq-card-top">' +
+    '<div class="cq-dot" style="background:'+dotCol+'"></div>' +
+    '<div class="cq-info">' +
+      '<div class="cq-name">'+(q.cust_name||"Customer")+'</div>';
+
+  if(isDone) {
+    var doneLabel = {
+      issue_resolved:"Issue Resolved", will_visit:"Will Visit Again",
+      thanked:"Thanked", closed_no_response:"Closed — No Response",
+      closed_not_reachable:"Closed — Not Reachable",
+      not_satisfied:"Escalated to Manager"
+    }[q.call_status]||q.call_status;
+    html += '<div style="font-size:11px;color:var(--green);margin-top:2px">✓ '+esc(doneLabel)+'</div>';
+  } else if(isNeg && q.neg_issues && q.neg_issues.length>0) {
+    html += '<div class="cq-issues">'+
+      q.neg_issues.map(function(i){return esc(i.question)+": "+esc(i.answer);}).join(" · ")+
+    '</div>';
+    if(q.call_attempts>0) html += '<span class="attempt-badge">Attempt '+q.call_attempts+' of 3</span>';
+    if(q.escalated)       html += '<span class="escalated-badge">⚠ Escalated to Manager</span>';
+  } else {
+    html += '<div class="cq-positive-txt">All responses positive · Thank you call</div>';
+  }
+
+  html += '<div class="cq-meta">'+esc(q.area||"")+(q.area&&q.date?" · ":"")+esc(q.date||"")+(q.cust_mobile?" · 📞 "+esc(q.cust_mobile):"")+
+  '</div></div>';
+
+  // WhatsApp button (always if mobile)
+  if(q.cust_mobile) {
+    var waMsg = buildWAMessage(q);
+    var waUrl = "https://wa.me/91"+q.cust_mobile+"?text="+encodeURIComponent(waMsg);
+    var waSentKey = "wa_sent_"+q.feedback_id;
+    var waSent = false;
+    try{waSent=sessionStorage.getItem(waSentKey)==="1";}catch(e){}
+    html += '<a href="'+waUrl+'" target="_blank" class="wa-btn'+(waSent?" wa-sent":"")+'" '+
+      'title="'+(waSent?"WhatsApp sent":"Send WhatsApp")+'" '+
+      'onclick="markWASent(\''+esc(q.feedback_id)+'\')">' +
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">'+
+        '<path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.524 3.655 1.435 5.16L2 22l4.98-1.404A9.96 9.96 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm4.93 13.77c-.207.582-1.21 1.114-1.653 1.154-.443.04-.456.33-2.873-.672-2.418-1.003-3.88-3.476-3.997-3.637-.118-.162-.96-1.35-.912-2.548.049-1.197.663-1.773.896-2.013.232-.24.507-.3.676-.3.17 0 .338.002.487.009.156.007.366-.059.573.486.207.545.703 1.786.764 1.916.062.13.103.282.02.455-.082.172-.123.28-.244.43-.12.151-.253.337-.361.453-.12.128-.244.267-.105.524.14.257.62 1.082 1.33 1.753.913.854 1.684 1.119 1.924 1.244.24.125.38.105.52-.063.14-.168.6-.741.76-.996.16-.255.32-.212.54-.127.22.084 1.397.697 1.637.824.24.127.4.19.46.298.06.107.06.617-.148 1.21z"/>'+
+      '</svg>'+
+    '</a>';
+  }
+
+  // Action button
+  if(!isDone) {
+    var btnLabel = isNeg ? "📞 Call Now" : "📞 Thank Call";
+    var btnCls   = isNeg ? "neg" : "pos";
+    html += '<button class="cq-action-btn '+btnCls+'" onclick="toggleCQExpand(\''+esc(q.feedback_id)+'\')">'+
+      (isExp?"▲ Close":btnLabel)+'</button>';
+  } else {
+    html += '<span class="done-badge" style="background:var(--green-l);color:var(--green)">✓ Done</span>';
+  }
+
+  html += '</div>'; // card-top
+
+  // Expanded section
+  if(isExp && !isDone) {
+    html += '<div class="cq-expand">';
+
+    // Show negative issues
+    if(isNeg && q.neg_issues && q.neg_issues.length>0) {
+      html += '<div class="neg-issues-box">' +
+        '<div class="neg-issues-title">Issues to address on this call</div>';
+      q.neg_issues.forEach(function(issue){
+        html += '<div class="neg-issue-row">' +
+          '<span class="neg-issue-q">'+esc(issue.question)+'</span>' +
+          '<span class="neg-issue-arrow">→</span>' +
+          '<span class="neg-issue-ans">'+esc(issue.answer)+'</span>' +
+        '</div>';
+      });
+      html += '</div>';
+    }
+
+    // Direct call button
+    html += '<div style="padding:0 12px 4px">' +
+      '<a href="tel:'+q.cust_mobile+'" class="call-direct-btn">' +
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+
+          '<path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.81a19.79 19.79 0 01-3.07-8.68A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>'+
+        '</svg>' +
+        'Call '+esc(q.cust_mobile)+' directly' +
+      '</a>' +
+    '</div>';
+
+    html += '<div class="call-status-section">';
+    html += '<div class="call-status-lbl">What happened on the call?</div>';
+
+    var sel = cqSelected[q.feedback_id]||"";
+    html += '<div class="call-status-grid">';
+
+    if(isNeg) {
+      html += cqStatusBtn(q.feedback_id,"issue_resolved","✓ Issue Resolved",sel);
+      html += cqStatusBtn(q.feedback_id,"will_visit","🔵 Will Visit Again",sel);
+      html += cqStatusBtn(q.feedback_id,"no_answer","📵 No Answer",sel);
+      html += cqStatusBtn(q.feedback_id,"not_reachable","📵 Not Reachable",sel);
+      html += '<div style="grid-column:span 2">'+cqStatusBtnRaw(q.feedback_id,"not_satisfied","⚠ Still Not Satisfied",sel)+'</div>';
+    } else {
+      html += cqStatusBtn(q.feedback_id,"thanked","✓ Thanked Customer",sel);
+      html += cqStatusBtn(q.feedback_id,"no_answer","📵 No Answer",sel);
+      html += '<div style="grid-column:span 2">'+cqStatusBtnRaw(q.feedback_id,"not_reachable","📵 Not Reachable",sel)+'</div>';
+    }
+    html += '</div>';
+
+    // Follow-up date for will_visit
+    if(sel==="will_visit") {
+      html += '<div class="cq-followup"><label>Follow-up Date:</label>' +
+        '<input type="date" id="cqFollowup_'+esc(q.feedback_id)+'" class="filter-input"/>' +
+      '</div>';
+    }
+
+    // Note
+    html += '<textarea class="cq-note" id="cqNote_'+esc(q.feedback_id)+
+      '" placeholder="Call note — what did customer say? (mandatory for Issue Resolved)"></textarea>';
+
+    // Error alert
+    html += '<div id="cqAlert_'+esc(q.feedback_id)+'" style="font-size:12px;color:var(--crimson);margin-bottom:8px;display:none"></div>';
+
+    // Save
+    html += '<button class="cq-save-btn" id="cqSave_'+esc(q.feedback_id)+
+      '" onclick="saveCQStatus(\''+esc(q.feedback_id)+'\',\''+q.call_type+'\','+q.call_attempts+')">' +
+      '<span id="cqSpin_'+esc(q.feedback_id)+'" class="spinner" style="display:none;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px"></span>' +
+      'Save Call Update</button>';
+
+    html += '</div></div>'; // call-status-section + cq-expand
+  }
+
+  html += '</div>'; // cq-card
+  return html;
+}
+
+function cqStatusBtn(fbId, status, label, selected) {
+  return '<button class="cs-btn'+(selected===status?" sel-"+status:"")+
+    '" onclick="selectCQStatus(\''+fbId+'\',\''+status+'\')">'+label+'</button>';
+}
+function cqStatusBtnRaw(fbId, status, label, selected) {
+  return '<button class="cs-btn span2'+(selected===status?" sel-"+status:"")+
+    '" onclick="selectCQStatus(\''+fbId+'\',\''+status+'\')">'+label+'</button>';
+}
+
+function selectCQStatus(fbId, status) {
+  cqSelected[fbId] = cqSelected[fbId]===status ? "" : status;
+  // Re-render just this card
+  var q = ALL_QUEUE.find(function(x){return x.feedback_id===fbId;});
+  if(!q) return;
+  var el = document.getElementById("cqc_"+fbId);
+  if(el) el.outerHTML = renderQueueCard(q);
+}
+
+function toggleCQExpand(fbId) {
+  cqExpanded = cqExpanded===fbId ? null : fbId;
+  renderQueue();
+  if(cqExpanded) {
+    setTimeout(function(){
+      var el=document.getElementById("cqc_"+fbId);
+      if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+    },100);
+  }
+}
+
+function markWASent(fbId) {
+  try{sessionStorage.setItem("wa_sent_"+fbId,"1");}catch(e){}
+  // Update button to show sent state
+  setTimeout(function(){
+    var q=ALL_QUEUE.find(function(x){return x.feedback_id===fbId;});
+    if(!q) return;
+    var card=document.getElementById("cqc_"+fbId);
+    if(card){
+      var wa=card.querySelector(".wa-btn");
+      if(wa){wa.classList.add("wa-sent");wa.title="WhatsApp sent";}
+    }
+  },300);
+}
+
+function saveCQStatus(fbId, callType, prevAttempts) {
+  var status   = cqSelected[fbId]||"";
+  var note     = (document.getElementById("cqNote_"+fbId)||{value:""}).value.trim();
+  var alertEl  = document.getElementById("cqAlert_"+fbId);
+  var btn      = document.getElementById("cqSave_"+fbId);
+  var spin     = document.getElementById("cqSpin_"+fbId);
+  var followup = (document.getElementById("cqFollowup_"+fbId)||{value:""}).value;
+
+  if(!status) { showCQAlert(alertEl,"Please select a call status."); return; }
+  if(status==="issue_resolved" && !note) { showCQAlert(alertEl,"Note is mandatory when issue is resolved."); return; }
+
+  if(btn) btn.disabled=true;
+  if(spin) spin.style.display="inline-block";
+  if(alertEl) alertEl.style.display="none";
+
+  var attempts = status==="no_answer" ? (Number(prevAttempts)||0)+1 : prevAttempts;
+
+  // Auto close after 3 no-answer attempts
+  var finalStatus = status;
+  if(status==="no_answer" && attempts>=3) finalStatus="closed_no_response";
+
+  api({
+    action:"update_call_status",
+    feedback_id:fbId,
+    call_type:callType,
+    call_status:finalStatus,
+    call_note:note,
+    call_attempts:attempts,
+    followup_date:followup
+  }).then(function(res){
+    if(btn) btn.disabled=false;
+    if(spin) spin.style.display="none";
+    if(res.ok){
+      delete cqSelected[fbId];
+      cqExpanded=null;
+      // Update local state
+      var q=ALL_QUEUE.find(function(x){return x.feedback_id===fbId;});
+      if(q){
+        q.call_status  =finalStatus;
+        q.call_attempts=attempts;
+        q.escalated    =finalStatus==="not_satisfied";
+        q.followup_date=followup;
+        q.is_done      =["issue_resolved","thanked","closed_no_response","closed_not_reachable"].indexOf(finalStatus)!==-1;
+      }
+      showToast(finalStatus==="no_answer"?"Call attempt saved":"Status updated","success");
+      renderQueue();
+    } else {
+      showCQAlert(alertEl,res.error||"Failed to save.");
+      if(btn) btn.disabled=false;
+    }
+  }).catch(function(){
+    if(btn) btn.disabled=false;
+    if(spin) spin.style.display="none";
+    showCQAlert(alertEl,"Connection error.");
+  });
+}
+
+function showCQAlert(el,msg){
+  if(!el) return;
+  el.textContent=msg; el.style.display="block";
+}
+
+/* ── WhatsApp prefilled messages ── */
+function buildWAMessage(q) {
+  var name = q.cust_name ? "Hello "+q.cust_name+"," : "Hello,";
+  if(q.call_type==="negative") {
+    if(q.call_status==="issue_resolved") {
+      return name+" this is Deepa Silks, Dharmapuri. Thank you for your valuable feedback. We are glad we could resolve your concern. We look forward to welcoming you again soon! 🙏";
+    }
+    if(q.call_status==="will_visit") {
+      return name+" this is Deepa Silks, Dharmapuri. We are looking forward to your visit! Do come and explore our new collection. 🛍️";
+    }
+    if(q.call_status==="no_answer"||q.call_status==="not_reachable") {
+      return name+" this is Deepa Silks, Dharmapuri. We tried calling you regarding your recent feedback. Please feel free to call us or visit us anytime. We value your opinion! 🙏";
+    }
+    return name+" this is Deepa Silks, Dharmapuri. Thank you for your feedback. We are working on it and will reach out to you soon. 🙏";
+  } else {
+    return name+" this is Deepa Silks, Dharmapuri. Thank you so much for your kind feedback! Your words inspire us to serve you better. See you soon! 😊";
+  }
+}
+
+function showToast(msg, type) {
+  var el=document.createElement("div");
+  el.style.cssText="position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:999;"+
+    "background:"+(type==="success"?"var(--green)":"var(--crimson)")+";color:#fff;"+
+    "padding:12px 20px;border-radius:10px;font-size:13px;font-weight:500;"+
+    "box-shadow:0 4px 20px rgba(0,0,0,.2);font-family:'DM Sans',sans-serif;white-space:nowrap";
+  el.textContent=msg;
+  document.body.appendChild(el);
+  setTimeout(function(){el.style.opacity="0";el.style.transition="opacity .3s";
+    setTimeout(function(){el.remove();},300);},2500);
+}
+
+
+/* ── API ── */
+function api(body){
+  if(deepaIsPlaceholder(API_URL)){ deepaNotConnected(); return Promise.resolve({ok:false, error:"App not connected yet"}); }
+  body.token = SESSION ? SESSION.token : "";
+  return new Promise(function(resolve) {
+    function attempt(retriesLeft, delay) {
+      fetch(API_URL, {
+        method:  "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body:    JSON.stringify(body),
+      }).then(function(r) {
+        if(r.status === 404 || r.status === 302) {
+          if(retriesLeft > 0) {
+            setTimeout(function(){ attempt(retriesLeft-1, delay*2); }, delay);
+          } else {
+            resolve({ok:false, error:"server_error"});
+          }
+          return;
+        }
+        return r.text().then(function(txt) {
+          try {
+            resolve(JSON.parse(txt));
+          } catch(e) {
+            if(retriesLeft > 0) {
+              setTimeout(function(){ attempt(retriesLeft-1, delay*2); }, delay);
+            } else {
+              resolve({ok:false, error:"server_error"});
+            }
+          }
+        });
+      }).catch(function() {
+        if(retriesLeft > 0) {
+          setTimeout(function(){ attempt(retriesLeft-1, delay*2); }, delay);
+        } else {
+          resolve({ok:false, error:"no_internet"});
+        }
+      });
+    }
+    attempt(3, 2000);
+  });
+}
+
+/* ── State ── */
+var ALL_FB    = [];
+var QUESTIONS = [];
+var expandedId= null;
+
+function canUpdate(){
+  return SESSION && ["super_admin","admin","crm_manager","crm_staff"].indexOf(SESSION.user.role)!==-1;
+}
+
+/* ── IST ── */
+function nowIST(){
+  var d=new Date(),utc=d.getTime()+d.getTimezoneOffset()*60000;
+  return new Date(utc+330*60000);
+}
+function dateKeyIST(){
+  var d=nowIST();
+  return String(d.getDate()).padStart(2,"0")+"/"+
+    String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();
+}
+
+/* ── Boot ── */
+function boot(){
+  SESSION = getSession();
+  if(!SESSION){ window.location.href="index.html"; return; }
+
+  // Set today's date in both filters
+  var now   = nowIST();
+  var today = now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+  document.getElementById("filterDate").value = today;
+  document.getElementById("cqDate").value     = today;
+
+  // Telecaller → default to call queue tab
+  if(SESSION.user.role === "telecaller") {
+    switchTab("callqueue");
+    return;
+  }
+
+  Promise.all([
+    api({action:"get_feedback"}),
+    api({action:"get_feedback_questions"}),
+  ]).then(function(res){
+    if(res[0].ok) ALL_FB    = res[0].feedback  || [];
+    if(res[1].ok) QUESTIONS = res[1].questions  || [];
+    // Update feedback badge
+    var tbFB = document.getElementById("tbFeedback");
+    if(tbFB) tbFB.textContent = ALL_FB.length;
+    applyFilter();
+    // Also load call queue badge
+    api({action:"get_call_queue"}).then(function(r){
+      if(r.ok){
+        var pending=(r.queue||[]).filter(function(q){return !q.is_done;}).length;
+        var tbCQ=document.getElementById("tbCallQueue");
+        if(tbCQ) tbCQ.textContent=pending;
+      }
+    });
+  }).catch(function(e){
+    document.getElementById("mainContent").innerHTML =
+      '<div class="empty"><div class="empty-icon">⚠️</div><p>'+esc(e.message)+'</p></div>';
+  });
+}
+
+function goBack(){ window.location.href="app.html"; }
+
+function loadFeedback(){
+  api({action:"get_feedback"}).then(function(res){
+    if(res.ok){ ALL_FB=res.feedback||[]; applyFilter(); }
+  });
+}
+
+/* ── Filter ── */
+function applyFilter(){
+  var dateVal   = document.getElementById("filterDate").value;
+  var statusVal = document.getElementById("filterStatus").value;
+
+  var filtered = ALL_FB.slice();
+
+  if(dateVal){
+    var p=dateVal.split("-");
+    var dk=p[2]+"/"+p[1]+"/"+p[0]; // Convert YYYY-MM-DD to DD/MM/YYYY
+    filtered = filtered.filter(function(f){ return String(f.date).trim().slice(0,10)===dk; });
+  }
+  if(statusVal){
+    filtered = filtered.filter(function(f){ return f.status===statusVal; });
+  }
+
+  // Newest first
+  filtered = filtered.reverse();
+  renderList(filtered);
+}
+
+/* ── Stats ── */
+function getStats(list){
+  return {
+    total:    list.length,
+    new_:     list.filter(function(f){return f.status==="new";}).length,
+    reviewed: list.filter(function(f){return f.status==="reviewed";}).length,
+    actioned: list.filter(function(f){return f.status==="action_taken";}).length,
+    closed:   list.filter(function(f){return f.status==="closed";}).length,
+  };
+}
+
+/* ── Render list ── */
+function renderList(list){
+  document.getElementById("countLabel").textContent = list.length+" entries";
+
+  var s = getStats(ALL_FB); // stats from ALL (not filtered)
+
+  var html = '<div class="fade-in">';
+
+  // Stats
+  html += '<div class="stats-row">';
+  html += statCard("Total",        ALL_FB.length, "navy");
+  html += statCard("New",          s.new_,        "navy");
+  html += statCard("Reviewed",     s.reviewed,    "gold");
+  html += statCard("Action Taken", s.actioned,    "orange");
+  html += statCard("Closed",       s.closed,      "green");
+  html += '</div>';
+
+  if(list.length===0){
+    html += '<div class="empty"><div class="empty-icon">💬</div>' +
+      '<h3 style="font-size:16px;font-weight:500;color:var(--ink);margin-bottom:6px">No feedback found</h3>' +
+      '<p style="font-size:13px">Try changing the date or status filter</p></div>';
+  } else {
+    html += '<div class="fb-list">';
+    list.forEach(function(fb){ html += renderCard(fb); });
+    html += '</div>';
+  }
+  html += '</div>';
+  document.getElementById("mainContent").innerHTML = html;
+
+  // Re-expand if needed
+  if(expandedId){
+    var body = document.getElementById("fbb_"+expandedId);
+    var hdr  = document.getElementById("fbh_"+expandedId);
+    if(body){ body.classList.add("open"); }
+    if(hdr)  { hdr.classList.add("expanded"); }
+  }
+}
+
+function statCard(label, val, color){
+  return '<div class="stat-card">' +
+    '<div class="stat-lbl">'+label+'</div>' +
+    '<div class="stat-val '+color+'">'+val+'</div>' +
+  '</div>';
+}
+
+/* ── Render single card ── */
+function renderCard(fb){
+  var pillCls = "pill-"+(fb.status||"new");
+  var pillLbl = {new:"New",reviewed:"Reviewed",action_taken:"Action Taken",closed:"Closed"}[fb.status]||"New";
+  var srcCls  = fb.source==="qr_self"?"src-qr":"src-staff";
+  var srcLbl  = fb.source==="qr_self"?"QR":"Staff";
+
+  var html = '<div class="fb-card">' +
+    '<div class="fb-header" id="fbh_'+esc(fb.feedback_id)+'" onclick="toggleCard(\''+esc(fb.feedback_id)+'\')">' +
+      '<div class="fb-main">' +
+        '<div class="fb-area">'+(fb.area||"No area specified")+'</div>' +
+        '<div class="fb-meta">' +
+          '<span>📅 '+esc(fmtDate(fb.date, true))+'</span>' +
+          (fb.time?'<span>🕐 '+esc(fb.time)+'</span>':'') +
+          (fb.cust_name?'<span>👤 '+esc(fb.cust_name)+'</span>':'') +
+          (fb.cust_mobile?'<span>📞 '+esc(fb.cust_mobile)+'</span>':'') +
+        '</div>' +
+      '</div>' +
+      '<div class="fb-right">' +
+        '<span class="status-pill '+pillCls+'">'+pillLbl+'</span>' +
+        '<span class="source-badge '+srcCls+'">'+srcLbl+'</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="fb-body" id="fbb_'+esc(fb.feedback_id)+'">' +
+      renderCardBody(fb) +
+    '</div>' +
+  '</div>';
+
+  return html;
+}
+
+function renderCardBody(fb){
+  var html = '';
+
+  /* Answers grid */
+  html += '<div class="ans-grid">';
+  QUESTIONS.forEach(function(q,i){
+    // Try all possible key formats
+    var colMap = {
+      0:"q0_visit_type", 1:"q1_how_did_you_know", 2:"q2_overall_experience",
+      3:"q3_staff_behaviour", 4:"q4_product_variety", 5:"q5_pricing_value",
+      6:"q6_visit_again", 7:"q7_custom"
+    };
+    var val = fb["q"+i] || fb[colMap[i]] || "";
+    // Always show mandatory questions, hide optional if blank
+    var isMandatory = String(q.is_mandatory).toUpperCase()==="TRUE";
+    if(val || isMandatory){
+      html += '<div class="ans-item">' +
+        '<div class="ans-label">'+esc(q.q_text)+'</div>' +
+        '<div class="ans-val">'+(val?esc(val):'<span style="color:var(--ink-30);font-size:11px">Not answered</span>')+'</div>' +
+      '</div>';
+    }
+  });
+  html += '</div>';
+
+  /* Your Voice */
+  if(fb.your_voice){
+    html += '<div class="voice-box">💬 '+esc(fb.your_voice)+'</div>';
+  }
+
+  /* Personal details */
+  var hasPers = fb.cust_name||fb.cust_mobile||fb.cust_dob;
+  if(hasPers){
+    html += '<div class="personal-row">';
+    if(fb.cust_name)   html += '<span class="personal-item">👤 '+esc(fb.cust_name)+'</span>';
+    if(fb.cust_mobile) html += '<span class="personal-item">📞 '+esc(fb.cust_mobile)+'</span>';
+    if(fb.cust_dob)    html += '<span class="personal-item">🎂 '+esc(fb.cust_dob)+'</span>';
+    html += '</div>';
+  }
+
+  /* Action taken — only show if action exists */
+  var isClosed = fb.status==="closed"||fb.status==="action_taken";
+  if(isClosed && fb.action_taken){
+    html += '<div class="action-taken-box">' +
+      '<div class="action-taken-title">✓ Action Taken</div>' +
+      '<div class="action-taken-text">'+esc(fb.action_taken)+'</div>' +
+      (fb.remarks?'<div class="action-taken-text" style="margin-top:4px;color:var(--ink-60)">'+esc(fb.remarks)+'</div>':'') +
+      '<div class="action-taken-meta">By '+esc(fb.action_by||"—")+
+        (fb.action_at?' · '+fmtDate(fb.action_at):'')+'</div>' +
+    '</div>';
+  }
+
+  /* Update panel — only if not closed and has permission */
+  if(canUpdate() && fb.status!=="closed"){
+    html += '<div class="update-panel">' +
+      '<div class="update-panel-title">Update Status</div>' +
+      '<div id="updAlert_'+esc(fb.feedback_id)+'" class="alert alert-error"></div>' +
+      '<div class="update-row">';
+
+    /* Status options based on current status */
+    var statusOpts = '<option value="">— Select Status —</option>';
+    if(fb.status==="new"){
+      statusOpts += '<option value="reviewed">Mark as Reviewed</option>';
+    }
+    if(fb.status==="new"||fb.status==="reviewed"){
+      statusOpts += '<option value="action_taken">Action Taken</option>';
+      statusOpts += '<option value="closed">Close Feedback</option>';
+    }
+
+    html += '<div class="upd-field"><label>Status</label>' +
+      '<select id="st_'+esc(fb.feedback_id)+'">'+statusOpts+'</select></div>';
+
+    html += '<div class="upd-field"><label>Action / Remark</label>' +
+      '<textarea id="note_'+esc(fb.feedback_id)+'" placeholder="Describe what action was taken or add a remark…"></textarea></div>';
+
+    html += '<div style="padding-top:18px">' +
+      '<button class="btn btn-navy btn-sm" onclick="updateFeedback(\''+esc(fb.feedback_id)+'\')">' +
+        '<span id="usp_'+esc(fb.feedback_id)+'" class="spinner"></span> Update' +
+      '</button></div>';
+
+    html += '</div></div>';
+  }
+
+  if(fb.status==="closed"){
+    html += '<div style="text-align:center;padding:10px;font-size:12px;color:var(--green);font-weight:500">✓ Feedback closed</div>';
+  }
+
+  return html;
+}
+
+/* ── Toggle card ── */
+function toggleCard(id){
+  expandedId = expandedId===id ? null : id;
+  document.querySelectorAll(".fb-body").forEach(function(b){ b.classList.remove("open"); });
+  document.querySelectorAll(".fb-header").forEach(function(h){ h.classList.remove("expanded"); });
+  if(expandedId){
+    var body = document.getElementById("fbb_"+expandedId);
+    var hdr  = document.getElementById("fbh_"+expandedId);
+    if(body) body.classList.add("open");
+    if(hdr)  hdr.classList.add("expanded");
+  }
+}
+
+/* ── Update feedback ── */
+function updateFeedback(id){
+  var status  = document.getElementById("st_"+id).value;
+  var note    = document.getElementById("note_"+id).value.trim();
+  var alert   = document.getElementById("updAlert_"+id);
+  var spin    = document.getElementById("usp_"+id);
+  var btn     = spin ? spin.parentElement : null;
+
+  if(!status && !note){
+    showAlert(alert,"Please select a status or add a remark."); return;
+  }
+
+  if(btn)  btn.disabled=true;
+  if(spin) spin.classList.add("show");
+  hideAlert(alert);
+
+  api({
+    action:       "update_feedback",
+    feedback_id:  id,
+    status:       status || undefined,
+    action_taken: note,
+    remarks:      note,
+  }).then(function(res){
+    if(btn)  btn.disabled=false;
+    if(spin) spin.classList.remove("show");
+    if(res.ok){
+      // Update local data
+      var fb = ALL_FB.find(function(f){ return f.feedback_id===id; });
+      if(fb){
+        if(status)   fb.status      = status;
+        if(note){    fb.action_taken= note; fb.action_by = SESSION.user.name; fb.action_at = new Date().toISOString(); }
+      }
+      applyFilter();
+    } else {
+      showAlert(alert, res.error||"Update failed.");
+    }
+  }).catch(function(){
+    if(btn)  btn.disabled=false;
+    if(spin) spin.classList.remove("show");
+    showAlert(alert,"Connection error.");
+  });
+}
+
+
+/* ── Universal date formatter ── */
+function fmtDate(val, dateOnly) {
+  if (!val || val === '—' || val === '') return '—';
+  var s = String(val).trim();
+  // Already DD/MM/YYYY HH:MM[:SS] [IST]
+  if (/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}/.test(s)) {
+    var clean = s.replace(' IST','').slice(0,16);
+    return dateOnly ? clean.slice(0,10) : clean;
+  }
+  // DD/MM/YYYY — date only
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) return s;
+  // YYYY-MM-DD — date picker format
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+    var p = s.split('-');
+    return p[2]+'/'+p[1]+'/'+p[0];
+  }
+  // ISO datetime 2026-05-10T18:30:00.000Z — convert UTC→IST
+  if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+    var d = new Date(s);
+    if (isNaN(d)) return s;
+    var ist = new Date(d.getTime() + 330 * 60000);
+    var dd  = String(ist.getUTCDate()).padStart(2,'0');
+    var mm  = String(ist.getUTCMonth()+1).padStart(2,'0');
+    var yy  = ist.getUTCFullYear();
+    var hh  = String(ist.getUTCHours()).padStart(2,'0');
+    var mi  = String(ist.getUTCMinutes()).padStart(2,'0');
+    return dateOnly ? dd+'/'+mm+'/'+yy : dd+'/'+mm+'/'+yy+' '+hh+':'+mi;
+  }
+  return s;
+}
+
+/* ── Helpers ── */
+function showAlert(el,msg){ if(!el)return; el.textContent=msg; el.classList.add("show"); }
+function hideAlert(el){ if(el) el.classList.remove("show"); }
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;")
+    .replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+boot();
+</script>
+
+<!-- Custom Language Selector -->
+<div id="langBtn" onclick="toggleLangMenu()" style="position:fixed;bottom:20px;right:20px;z-index:9999;
+  background:#B5122A;border:1.5px solid #FFD6D9;border-radius:10px;
+  padding:8px 14px;cursor:pointer;display:flex;align-items:center;gap:7px;
+  box-shadow:0 4px 16px rgba(0,0,0,.25);font-family:'DM Sans',Arial,sans-serif">
+  <span style="font-size:16px">🌐</span>
+  <span id="langLabel" style="font-size:12px;font-weight:500;color:#fff">Language</span>
+  <span style="font-size:10px;color:#FFD6D9">▲</span>
+</div>
+<div id="langMenu" style="position:fixed;bottom:62px;right:20px;z-index:9998;
+  background:#B5122A;border:1.5px solid #FFD6D9;border-radius:10px;
+  overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.3);display:none;min-width:180px;
+  font-family:'DM Sans',Arial,sans-serif">
+  <div style="padding:8px 0">
+    <div onclick="setLang('en','English')"       class="lang-opt">English</div>
+    <div onclick="setLang('ta','தமிழ்')"         class="lang-opt">தமிழ் (Tamil)</div>
+    <div onclick="setLang('hi','हिन्दी')"        class="lang-opt">हिन्दी (Hindi)</div>
+    <div onclick="setLang('kn','ಕನ್ನಡ')"        class="lang-opt">ಕನ್ನಡ (Kannada)</div>
+    <div onclick="setLang('te','తెలుగు')"        class="lang-opt">తెలుగు (Telugu)</div>
+    <div onclick="setLang('ml','മലയാളം')"       class="lang-opt">മലയാളം (Malayalam)</div>
+    <div onclick="setLang('mr','मराठी')"         class="lang-opt">मराठी (Marathi)</div>
+  </div>
+</div>
+<style>
+.lang-opt{padding:10px 18px;font-size:13px;color:rgba(255,255,255,.8);cursor:pointer;transition:background .15s;line-height:1.4}
+.lang-opt:hover{background:rgba(181,18,42,.25);color:#fff}
+.goog-te-banner-frame{display:none!important}
+body{top:0!important}
+</style>
+<div id="google_translate_element" style="display:none"></div>
+<script>
+function googleTranslateElementInit(){
+  new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'en,ta,hi,kn,te,ml,mr',autoDisplay:false},'google_translate_element');
+}
+function toggleLangMenu(){
+  var m=document.getElementById('langMenu');
+  var open=m.style.display==='block';
+  m.style.display=open?'none':'block';
+  document.getElementById('langBtn').querySelector('span:last-child').textContent=open?'▲':'▼';
+}
+function setLang(code,label){
+  var expires=new Date(); expires.setFullYear(expires.getFullYear()+1);
+  document.cookie='googtrans=/en/'+code+';expires='+expires.toUTCString()+';path=/';
+  document.cookie='googtrans=/en/'+code+';expires='+expires.toUTCString()+';path=/;domain='+location.hostname;
+  document.getElementById('langLabel').textContent=label;
+  document.getElementById('langMenu').style.display='none';
+  try{localStorage.setItem('crm_lang',code);localStorage.setItem('crm_lang_label',label);}catch(e){}
+  location.reload();
+}
+(function(){
+  try{var lbl=localStorage.getItem('crm_lang_label');if(lbl)document.getElementById('langLabel').textContent=lbl;}catch(e){}
+  document.addEventListener('click',function(e){
+    var btn=document.getElementById('langBtn'),menu=document.getElementById('langMenu');
+    if(btn&&menu&&!btn.contains(e.target)&&!menu.contains(e.target)){menu.style.display='none';btn.querySelector('span:last-child').textContent='▲';}
+  });
+})();
+</script>
+<script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>
