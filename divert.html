@@ -36,6 +36,7 @@ input,select,textarea{font-family:inherit;outline:0}
 .back-btn:hover{background:rgba(255,255,255,.25)}
 .bar-title{font-family:'DM Serif Display',serif;font-size:18px;color:#fff;flex:1}
 .bar-actions{display:flex;gap:8px}
+@media(max-width:560px){.dl-long{display:none}.bar-title{font-size:15px}}
 
 /* ── Tabs ── */
 .tabs{display:flex;background:var(--white);border-bottom:1px solid var(--border);
@@ -216,6 +217,8 @@ input,select,textarea{font-family:inherit;outline:0}
   <img src="logo.png" style="height:32px;width:32px;object-fit:contain;border-radius:6px;background:#fff;padding:2px;flex-shrink:0"/>
   <div class="bar-title">Divert Register</div>
   <div class="bar-actions">
+    <button class="btn btn-sm" style="background:#fff;color:var(--navy);font-weight:600"
+      onclick="openExport()">⬇ Download<span class="dl-long"> PDF / Excel</span></button>
     <button class="btn btn-sm" style="background:var(--gold);color:#fff;font-weight:500"
       onclick="showTab('new')">+ New Divert</button>
   </div>
@@ -393,7 +396,7 @@ function renderList(list){
       '<option value="cannot_fulfill">Cannot Fulfill</option>' +
     '</select>' +
     '<span class="filter-count">'+list.length+' entries</span>' +
-    '<button class="btn btn-sm btn-ghost" style="margin-left:auto" onclick="toggleExport()">⬇ Download</button>' +
+    '<button class="btn btn-sm btn-teal" style="margin-left:auto" onclick="toggleExport()">⬇ Download PDF / Excel</button>' +
   '</div>' +
   renderExportPanel();
 
@@ -871,6 +874,17 @@ function createDivert(){
 var EXPORT_OPEN = false;
 var STATUS_LABEL = {open:"Open", sourcing:"Sourcing", available:"Available",
   closed:"Closed", cannot_fulfill:"Cannot Fulfill"};
+
+function openExport(){
+  EXPORT_OPEN = true;
+  if(currentTab!=="list" && currentTab!=="open") showTab("list"); else showTab(currentTab);
+  var el = document.getElementById("exportPanel");
+  if(el){
+    el.style.display="";
+    var y = el.getBoundingClientRect().top + window.pageYOffset - 130; // clear the sticky bar + tabs
+    window.scrollTo({top:Math.max(0,y), behavior:"smooth"});
+  }
+}
 
 function toggleExport(){
   EXPORT_OPEN = !EXPORT_OPEN;
