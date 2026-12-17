@@ -853,6 +853,14 @@ function applyFilter(){
   renderList(filtered);
 }
 
+/* Time cell → "HH:MM" ("30/12/1899" = a time-only cell that lost its time) */
+function fbTime(v){
+  var s=String(v||"").trim();
+  var m=s.match(/(\d{1,2}):(\d{2})/);
+  if(m) return String(m[1]).padStart(2,"0")+":"+m[2];
+  return "";
+}
+
 /* ── Date range helpers ── */
 var RANGE_FB = [];
 function isoDay(d){
@@ -957,7 +965,7 @@ function renderCard(fb){
         '<div class="fb-area">'+(fb.area?escNT(fb.area):"No area specified")+'</div>' +
         '<div class="fb-meta">' +
           '<span>📅 '+escNT(fmtDate(fb.date, true))+'</span>' +
-          (fb.time?'<span>🕐 '+escNT(fb.time)+'</span>':'') +
+          (fbTime(fb.time)?'<span>🕐 '+esc(fbTime(fb.time))+'</span>':'') +
           (fb.cust_name?'<span>👤 '+escNT(fb.cust_name)+'</span>':'') +
           (fb.cust_mobile?'<span>📞 '+escNT(fb.cust_mobile)+'</span>':'') +
           (fb.collected_by?'<span>✍️ '+escNT(fb.collected_by)+'</span>':'') +
