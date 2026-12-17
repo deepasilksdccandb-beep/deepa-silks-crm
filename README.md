@@ -53,3 +53,13 @@ Every page ends with "Powered by" + the C&B logo (`site/cnb-logo.png`).
 - Feedback saved before this update shows as "Not recorded" in staff-wise views; QR self-fills show as "Customer (QR)".
 - NPS and CSI logic is unchanged.
 - PDF download opens a print page in a new tab; choose **Save as PDF** as the printer (A4 landscape).
+
+### Fix — CSI / NPS with the Tamil feedback form (Dec 2026)
+The feedback form is in Tamil and its rating questions are Q1, Q4, Q5, Q6 and Q7, so CSI, NPS,
+negative-feedback flags, the call queue, DER and MRM showed blanks. `Code.gs` now reads each answer
+by its position on the form and scores it by option order (best → worst). The scoring rules are
+unchanged. If the form's questions are ever re-ordered, update `SCORE_QUESTIONS` at the top of the
+FEEDBACK SCORING block in `Code.gs`.
+Also: conversion is calculated only on days that have both footfall and bills; the divert form now
+only accepts an expected return date between today and one year ahead.
+- Staff-wise feedback card has its own **Dates** picker (Same as dashboard, Today … Custom range). The choice is remembered on that browser. Feedback from the QR page shows as "Customer (QR)" because that page has no staff login.

@@ -694,7 +694,7 @@ function renderNewForm(){
           '<input id="f_cmobile" type="tel" placeholder="10-digit number" maxlength="10"/></div>' +
       '</div>' +
       '<div class="field"><label>Expected Return Date <span class="req">*</span></label>' +
-        '<input id="f_cdate" type="date"/></div>' +
+        '<input id="f_cdate" type="date" min="'+isoToday()+'" max="'+isoToday(365)+'"/></div>' +
       '<div class="field"><label>Quantity Wanted <span class="opt">Optional</span></label>' +
         '<input id="f_cqty" type="number" min="1" placeholder="Qty"/></div>' +
     '</div>' +
@@ -761,6 +761,11 @@ function renderNewForm(){
   document.getElementById("mainContent").innerHTML = html;
 }
 
+function isoToday(addDays){
+  var d=nowIST(); if(addDays) d.setDate(d.getDate()+addDays);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
 function toggleOther(selId, wrapId, otherVal){
   var sel=document.getElementById(selId), wrap=document.getElementById(wrapId);
   if(!sel||!wrap) return;
@@ -817,6 +822,10 @@ function createDivert(){
     if(!cname)   { showAlert(alert,"Customer name is required when coming back."); return; }
     if(!cmobile) { showAlert(alert,"Customer mobile is required when coming back."); return; }
     if(!cdate)   { showAlert(alert,"Expected return date is required."); return; }
+    var todayIso=(function(){var d=nowIST();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");})();
+    var maxD=nowIST(); maxD.setFullYear(maxD.getFullYear()+1);
+    var maxIso=maxD.getFullYear()+"-"+String(maxD.getMonth()+1).padStart(2,"0")+"-"+String(maxD.getDate()).padStart(2,"0");
+    if(cdate < todayIso || cdate > maxIso){ showAlert(alert,"Expected return date must be between today and one year from today. Please check the year."); return; }
     body.cust_name    = cname;
     body.cust_mobile  = cmobile;
     body.expected_date= cdate;

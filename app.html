@@ -364,14 +364,20 @@ input,select,textarea{font-family:inherit;outline:0}
 .db-act.solid .db-act-lbl{color:var(--gold-b)}
 .db-act.red .db-act-lbl,.db-act.red .db-act-num{color:#A32E22}
 .db-act.amber .db-act-lbl{color:var(--amber-d)}
-.db-act-num{font-size:40px;line-height:1.1;margin-top:6px}
-.db-act-big{font-size:22px;line-height:1.25;margin-top:8px}
+.db-act-num{font-size:36px;line-height:1.1;margin-top:6px}
+.db-act-big{font-size:17px;font-weight:600;line-height:1.3;margin-top:8px;color:var(--ink)}
+.db-act-reason{font-size:14px;line-height:1.35;margin-top:4px;color:var(--amber-d);font-weight:500;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .db-act-txt{font-size:13px;margin-top:6px;color:rgba(26,26,46,.75)}
 .db-act.solid .db-act-txt{color:#FFE9EC}
-.db-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;background:var(--white);
-  border:1px solid var(--border);border-radius:14px;padding:14px 18px}
+.db-kpis{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;background:var(--white);
+  border:1px solid var(--border);border-radius:14px;padding:4px 0}
+.db-kpi{padding:10px 14px;border-left:1px solid var(--border);min-width:0}
+.db-kpi:first-child{border-left:0}
+.db-kpi-d{font-size:11px;margin-top:2px;min-height:15px}
+.db-kpi.warn .db-kpi-v{color:var(--amber-d)}
 .db-kpi-l{font-size:11px;color:var(--ink-60);text-transform:uppercase;letter-spacing:.06em}
-.db-kpi-v{font-size:20px;font-weight:600;margin-top:2px}
+.db-kpi-v{font-size:20px;font-weight:600;margin-top:2px;white-space:nowrap}
 .db-delta{font-size:11px;font-weight:600;color:var(--ink-60);white-space:nowrap}
 .db-delta.up{color:var(--green)}.db-delta.down{color:#A32E22}
 .db-cols{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
@@ -406,9 +412,10 @@ input,select,textarea{font-family:inherit;outline:0}
 .db-ins.red{background:var(--navy-l);color:var(--gold-d)}
 .db-ins.amber{background:var(--amber-l);color:#5E3E0C}
 .db-scroll{overflow-x:auto}
-.db-hm{width:100%;min-width:520px;border-collapse:separate;border-spacing:3px;font-size:12px}
+.db-hm{width:100%;min-width:460px;border-collapse:separate;border-spacing:3px;font-size:12px}
 .db-hm th,.db-hm td{padding:8px 6px;text-align:center;border-radius:4px}
-.db-hm thead th{font-size:10px;color:var(--ink-60);font-weight:600;text-transform:uppercase;letter-spacing:.03em;vertical-align:bottom}
+.db-hm thead th{font-size:11px;color:var(--ink-60);font-weight:600;letter-spacing:.01em;vertical-align:bottom;
+  line-height:1.3;min-width:64px;max-width:120px}
 .db-hm .l{text-align:left;font-weight:600;white-space:nowrap}
 .db-hm tbody tr{cursor:pointer}
 .db-hm tbody tr:hover th{color:var(--navy)}
@@ -424,7 +431,8 @@ input,select,textarea{font-family:inherit;outline:0}
 .db-calls{display:flex;flex-direction:column;gap:10px;font-size:13px}
 .db-call{border-left:4px solid var(--ink-30);padding:3px 0 3px 12px}
 .db-call.late{border-color:#A32E22}.db-call.late .db-when{color:#A32E22;font-weight:600}
-.db-call.today{border-color:var(--amber)}.db-call.today .db-when{color:var(--amber-d);font-weight:600}
+.db-call.today{border-color:var(--amber)}
+.db-call.check{border-color:#9C9099}.db-call.check .db-when{color:var(--amber-d);font-style:italic}.db-call.today .db-when{color:var(--amber-d);font-weight:600}
 .db-call-meta{color:var(--ink-60);margin-top:2px}
 .db-call-meta a{color:var(--navy);font-weight:500}
 .db-ok{color:var(--green)}
@@ -446,9 +454,17 @@ input,select,textarea{font-family:inherit;outline:0}
 .db-statusbar .s-sourcing{background:var(--amber)}.db-statusbar .s-open{background:var(--crimson)}
 .db-statusbar .s-cannot_fulfill{background:#9C9099}
 .db-statuslegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--ink-60);margin-top:6px}
+.db-ctl-sm select,.db-ctl-sm input{min-height:34px;padding:6px 8px;font-size:12px}
+.db-staff-range{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 10px}
 .db-der-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .db-note{font-size:11px;color:var(--ink-60);text-align:center}
-@media(max-width:640px){.db-stack-row{grid-template-columns:96px 1fr 30px;gap:8px}.db-prow{grid-template-columns:100px 1fr 30px 38px;gap:8px}.db-title{font-size:22px}.db-act-num{font-size:32px}.db-kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:1180px){.db-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .db-kpi:nth-child(5){border-left:0}.db-kpi:nth-child(n+5){border-top:1px solid var(--border)}}
+@media(max-width:1100px){.db-cols{flex-direction:column}.db-main,.db-side{flex:1 1 auto;width:100%}
+  .db-side{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}}
+@media(max-width:640px){.db-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.db-act{padding:14px}.db-act-txt{font-size:12px}.db-act-lbl{font-size:10px}.db-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .db-kpi:nth-child(odd){border-left:0}.db-kpi:nth-child(n+3){border-top:1px solid var(--border)}
+  .db-stack-row{grid-template-columns:96px 1fr 30px;gap:8px}.db-prow{grid-template-columns:100px 1fr 30px 38px;gap:8px}.db-title{font-size:22px}.db-act-num{font-size:30px}.db-kpis{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -1385,7 +1401,10 @@ function boot() {
    Data: action "get_insights" (Code.gs). Section filter applies
    to the divert panels; KPIs are always store-level.
    ============================================================ */
-var DASH = { preset:"last30", from:"", to:"", section:"", data:null, timer:null, showAllCalls:false };
+var DASH = { preset:"last30", from:"", to:"", section:"", data:null, timer:null, showAllCalls:false,
+  staffPreset:"same", staffFrom:"", staffTo:"", staffData:null, staffLoading:false };
+try{ var _sp=JSON.parse(localStorage.getItem("deepa_staff_range")||"null");
+  if(_sp&&_sp.p){ DASH.staffPreset=_sp.p; DASH.staffFrom=_sp.f||""; DASH.staffTo=_sp.t||""; } }catch(e){}
 var dashDate = null; // DER date (DD/MM/YYYY)
 
 var REASON_COLORS = ["#8A0D20","#E06A7B","#B7791F","#2F5D86","#6B4C7A"];
@@ -1439,6 +1458,7 @@ function loadDashData(silent){
       return;
     }
     DASH.data = res;
+    if(DASH.staffPreset!=="same") loadStaffData(true);
     if(DASH.section && res.diverts.concat(res.active_diverts).every(function(d){return d.section!==DASH.section;}) &&
        res.sections.indexOf(DASH.section)===-1) DASH.section="";
     paintDashboard();
@@ -1451,13 +1471,37 @@ function dashSetPreset(p){
   else paintDashboard();
 }
 function dashCustom(){
-  var f=document.getElementById("dbFrom").value, t=document.getElementById("dbTo").value;
+  var f=document.getElementById("dbFrom").value||DASH.from, t=document.getElementById("dbTo").value||DASH.to;
   if(!f||!t) return;
   if(f>t){ var x=f; f=t; t=x; }
   DASH.preset="custom"; DASH.from=f; DASH.to=t; loadDashData();
 }
 function dashSection(s){ DASH.section = (DASH.section===s ? "" : s); paintDashboard(); }
 function dashSectionSelect(v){ DASH.section=v; paintDashboard(); }
+function staffSaveRange(){ try{ localStorage.setItem("deepa_staff_range", JSON.stringify({p:DASH.staffPreset,f:DASH.staffFrom,t:DASH.staffTo})); }catch(e){} }
+function staffSetPreset(p){
+  DASH.staffPreset=p;
+  if(p==="same"){ DASH.staffData=null; staffSaveRange(); paintDashboard(); return; }
+  if(p==="custom"){
+    if(!DASH.staffFrom){ DASH.staffFrom=dk(nowIST()); DASH.staffTo=DASH.staffFrom; }
+  } else { var r=presetRange(p); DASH.staffFrom=r.from; DASH.staffTo=r.to; }
+  staffSaveRange(); loadStaffData();
+}
+function staffCustom(){
+  var f=document.getElementById("stFrom").value, t=document.getElementById("stTo").value;
+  if(!f) return; if(!t) t=f;
+  if(f>t){ var x=f; f=t; t=x; }
+  DASH.staffFrom=f; DASH.staffTo=t; staffSaveRange(); loadStaffData();
+}
+function loadStaffData(silent){
+  if(DASH.staffPreset!=="custom" && DASH.staffPreset!=="same"){ var r=presetRange(DASH.staffPreset); DASH.staffFrom=r.from; DASH.staffTo=r.to; }
+  DASH.staffLoading=true; if(!silent) paintDashboard();
+  apiPost({ action:"get_staff_feedback", from:dkToDMY(DASH.staffFrom), to:dkToDMY(DASH.staffTo) }).then(function(res){
+    DASH.staffLoading=false;
+    if(res.ok) DASH.staffData=res;
+    if(currentPage==="dashboard") paintDashboard();
+  });
+}
 function dashToggleCalls(){ DASH.showAllCalls=!DASH.showAllCalls; paintDashboard(); }
 
 /* ── Number helpers ── */
@@ -1470,11 +1514,12 @@ function deltaHtml(cur, prev, lowerIsBetter, isPts){
     var good = lowerIsBetter ? diff<0 : diff>0;
     return '<span class="db-delta '+(good?"up":"down")+'">'+(diff>0?"▲ ":"▼ ")+Math.abs(Math.round(diff*10)/10)+' pts</span>';
   }
-  if(!prev) return cur ? '<span class="db-delta">new</span>' : "";
+  if(!prev) return cur ? '<span class="db-delta">new — no data before</span>' : "";
   var pct = Math.round(diff/prev*100);
+  if(pct>=300){ var x=Math.round(cur/prev); return '<span class="db-delta '+(lowerIsBetter?"down":"up")+'">▲ '+x+'× previous</span>'; }
   if(pct===0) return '<span class="db-delta">same</span>';
   var good2 = lowerIsBetter ? pct<0 : pct>0;
-  return '<span class="db-delta '+(good2?"up":"down")+'">'+(pct>0?"▲ ":"▼ ")+Math.abs(pct)+'%</span>';
+  return '<span class="db-delta '+(good2?"up":"down")+'">'+(pct>0?"▲ ":"▼ ")+Math.abs(pct)+'% vs prev</span>';
 }
 
 /* ── Divert analytics (client side, so the section filter is instant) ── */
@@ -1507,7 +1552,7 @@ function divertStats(rows, active, todayK){
   });
   // Call list — coming back, not closed
   var calls = active.filter(function(d){ return d.coming_back==="Yes" && d.expected_day; })
-    .map(function(d){ var n=dkDiff(todayK,d.expected_day); return Object.assign({due:n},d); })
+    .map(function(d){ var n=dkDiff(todayK,d.expected_day); return Object.assign({due:n, badDate:(d.day && (d.expected_day < d.day || dkDiff(d.day,d.expected_day) > 366))},d); })
     .filter(function(d){ return d.due<=7; })
     .sort(function(a,b){ return a.due-b.due; });
   return { reasons:reasons, reasonList:reasonList, sections:sections, sectionList:sectionList, matrix:matrix,
@@ -1547,9 +1592,8 @@ function paintDashboard(){
       '<label class="db-ctl">Period <select onchange="dashSetPreset(this.value)">' +
         Object.keys(PRESET_LABEL).map(function(kk){ return '<option value="'+kk+'"'+(kk===DASH.preset?' selected':'')+'>'+PRESET_LABEL[kk]+'</option>'; }).join("") +
       '</select></label>' +
-      (DASH.preset==="custom" ?
-        '<label class="db-ctl">From <input type="date" id="dbFrom" value="'+DASH.from+'" onchange="dashCustom()"/></label>' +
-        '<label class="db-ctl">To <input type="date" id="dbTo" value="'+DASH.to+'" onchange="dashCustom()"/></label>' : '') +
+      '<label class="db-ctl">From <input type="date" id="dbFrom" value="'+DASH.from+'" max="'+todayK+'" onchange="dashCustom()"/></label>' +
+      '<label class="db-ctl">To <input type="date" id="dbTo" value="'+DASH.to+'" max="'+todayK+'" onchange="dashCustom()"/></label>' +
       '<label class="db-ctl">Section <select onchange="dashSectionSelect(this.value)"><option value="">All sections</option>' +
         sectionOptions(D, SA).map(function(s){ return '<option value="'+esc(s)+'"'+(s===sec?' selected':'')+'>'+esc(s)+'</option>'; }).join("") +
       '</select></label>' +
@@ -1559,7 +1603,7 @@ function paintDashboard(){
   if(sec) h += '<div class="db-filter-chip">Diverts filtered to <b>'+esc(sec)+'</b> <button onclick="dashSection(\''+jsq(sec)+'\')" aria-label="Clear section filter">✕ Clear</button></div>';
 
   /* Action cards */
-  var overdue = S.calls.filter(function(c){return c.due<0;}), dueToday = S.calls.filter(function(c){return c.due===0;});
+  var overdue = S.calls.filter(function(c){return c.due<0 && !c.badDate;}), dueToday = S.calls.filter(function(c){return c.due===0;});
   var leak = biggestLeak(S); // within section filter
   h += '<div class="db-actions">';
   h += '<div class="db-act solid"><div class="db-act-lbl">Overdue customers</div><div class="db-act-num serif">'+overdue.length+'</div>' +
@@ -1567,8 +1611,8 @@ function paintDashboard(){
   h += '<div class="db-act red"><div class="db-act-lbl">Aging 8+ days</div><div class="db-act-num serif">'+S.age.c+'</div>' +
        '<div class="db-act-txt">Open or sourcing diverts raised more than a week ago.</div></div>';
   h += '<div class="db-act amber"><div class="db-act-lbl">Biggest leak</div>' +
-       (leak ? '<div class="db-act-big serif">'+esc(leak.section)+' × '+esc(leak.reason)+'</div><div class="db-act-txt">'+leak.n+' diverts — '+pctOf(leak.n,rows.length)+'% of '+(sec?'this section\'s':'all')+' diverts.</div>'
-             : '<div class="db-act-big serif">None</div><div class="db-act-txt">No diverts in this period.</div>') + '</div>';
+       (leak ? '<div class="db-act-big">'+esc(leak.section)+'</div><div class="db-act-reason" title="'+esc(leak.reason)+'">'+esc(leak.reason)+'</div><div class="db-act-txt">'+leak.n+' diverts — '+pctOf(leak.n,rows.length)+'% of '+(sec?'this section\'s':'all')+' diverts.</div>'
+             : '<div class="db-act-big">None</div><div class="db-act-txt">No diverts in this period.</div>') + '</div>';
   h += '<div class="db-act"><div class="db-act-lbl">Negative feedback uncalled</div><div class="db-act-num serif">'+D.negative_uncalled+'</div>' +
        '<div class="db-act-txt">'+D.negative_feedback+' negative in this period; these have a mobile number and no call yet.</div></div>';
   h += '</div>';
@@ -1577,7 +1621,10 @@ function paintDashboard(){
   h += '<div class="db-kpis">';
   h += kpiCell("Footfall", nfmt(k.footfall), deltaHtml(k.footfall,p.footfall));
   h += kpiCell("Bills", k.bills ? nfmt(k.bills) : "—", k.bills ? deltaHtml(k.bills,p.bills) : '<span class="db-delta">not entered</span>');
-  h += kpiCell("Conversion", k.conversion!==null?k.conversion+"%":"—", deltaHtml(k.conversion,p.conversion,false,true));
+  var convWarn = k.conversion!==null && k.conversion>100;
+  h += kpiCell("Conversion", k.conversion!==null?k.conversion+"%":"—",
+    convWarn ? '<span class="db-delta down" title="Bills are more than footfall on '+k.bills_over_footfall_days+' day(s) — footfall slots may be missing">Check entries</span>'
+             : deltaHtml(k.conversion,p.conversion,false,true), convWarn?"warn":"");
   h += kpiCell("Feedback", nfmt(k.feedback), deltaHtml(k.feedback,p.feedback));
   h += kpiCell("CSI", k.csi.score!==null?k.csi.score+"%":"—", deltaHtml(k.csi.score,p.csi.score,false,true));
   h += kpiCell("NPS", k.nps.score!==null?k.nps.score:"—", deltaHtml(k.nps.score,p.nps.score,false,true));
@@ -1620,7 +1667,7 @@ function paintDashboard(){
 
   /* Heat map */
   if(SA.sectionList.length){
-    var cols = SA.reasonList.slice(0,6), hasRest = SA.reasonList.length>6;
+    var NCOL = 4, cols = SA.reasonList.slice(0,NCOL), hasRest = SA.reasonList.length>NCOL;
     var maxCell = 0;
     SA.sectionList.forEach(function(s){ cols.forEach(function(r){ maxCell=Math.max(maxCell,(SA.matrix[s][r]||0)); }); });
     h += '<section class="db-card"><div class="db-card-head"><h2>Section × reason heat map</h2><span class="db-hint">Darker = more diverts · tap a row to filter</span></div>' +
@@ -1628,7 +1675,7 @@ function paintDashboard(){
       cols.map(function(r){ return '<th scope="col">'+esc(r)+'</th>'; }).join("") + (hasRest?'<th scope="col">Other reasons</th>':'') + '<th scope="col">Total</th></tr></thead><tbody>';
     SA.sectionList.forEach(function(s){
       var m=SA.matrix[s], rest=0;
-      SA.reasonList.slice(6).forEach(function(r){ rest+=m[r]||0; });
+      SA.reasonList.slice(NCOL).forEach(function(r){ rest+=m[r]||0; });
       h += '<tr class="'+(s===sec?'sel':'')+'" onclick="dashSection(\''+jsq(s)+'\')"><th scope="row" class="l">'+esc(s)+'</th>' +
         cols.map(function(r){ return heatCell(m[r]||0,maxCell); }).join("") +
         (hasRest? heatCell(rest,maxCell):'') + '<td class="tot">'+SA.sections[s]+'</td></tr>';
@@ -1644,13 +1691,15 @@ function paintDashboard(){
 
   /* Call list */
   var calls = S.calls, shown = DASH.showAllCalls ? calls : calls.slice(0,5);
-  h += '<section class="db-card"><div class="db-card-head"><h2>Call list — coming back</h2><span class="db-hint">'+overdue.length+' overdue · '+dueToday.length+' today</span></div>';
+  var badDates = calls.filter(function(c){return c.badDate;}).length;
+  h += '<section class="db-card"><div class="db-card-head"><h2>Call list — coming back</h2><span class="db-hint">'+overdue.length+' overdue · '+dueToday.length+' today'+(badDates?' · '+badDates+' date to check':'')+'</span></div>';
   if(calls.length===0) h += '<div class="db-empty">No customers due back in the next 7 days</div>';
   else {
     h += '<div class="db-calls">';
     shown.forEach(function(c){
-      var cls = c.due<0?"late":c.due===0?"today":"soon";
-      var when = c.due<0 ? (-c.due)+' day'+(c.due<-1?'s':'')+' late' : c.due===0 ? 'today' : 'in '+c.due+' day'+(c.due>1?'s':'');
+      var cls = c.badDate?"check":c.due<0?"late":c.due===0?"today":"soon";
+      var when = c.badDate ? 'check return date ('+dkToDMY(c.expected_day)+')' :
+                 c.due<0 ? (-c.due)+' day'+(c.due<-1?'s':'')+' late' : c.due===0 ? 'today' : 'in '+c.due+' day'+(c.due>1?'s':'');
       h += '<div class="db-call '+cls+'"><div><b>'+esc(c.cust_name||"Customer")+'</b> <span class="db-when">· '+when+'</span></div>' +
         '<div class="db-call-meta">'+esc(c.section)+(c.product?' · '+esc(c.product):'')+(c.cust_mobile?' · <a href="tel:'+esc(c.cust_mobile)+'">'+esc(c.cust_mobile)+'</a>':'')+
         (c.status==="available"?' · <b class="db-ok">Stock available</b>':'')+'</div></div>';
@@ -1661,13 +1710,25 @@ function paintDashboard(){
   h += '</section>';
 
   /* Staff leaderboard */
-  h += '<section class="db-card"><div class="db-card-head"><h2>Staff-wise feedback</h2><span class="db-hint">Store level</span></div>';
-  if(D.staff.length===0) h += '<div class="db-empty">No feedback in this period</div>';
+  var useOwn = DASH.staffPreset!=="same" && DASH.staffData;
+  var staffRows = useOwn ? DASH.staffData.staff : D.staff;
+  h += '<section class="db-card"><div class="db-card-head"><h2>Staff-wise feedback</h2>' +
+    '<label class="db-ctl db-ctl-sm">Dates <select onchange="staffSetPreset(this.value)">' +
+      '<option value="same"'+(DASH.staffPreset==="same"?' selected':'')+'>Same as dashboard</option>' +
+      ["today","yesterday","last7","last30","thismonth","lastmonth","custom"].map(function(kk){
+        return '<option value="'+kk+'"'+(kk===DASH.staffPreset?' selected':'')+'>'+PRESET_LABEL[kk]+'</option>'; }).join("") +
+    '</select></label></div>';
+  if(DASH.staffPreset==="custom")
+    h += '<div class="db-staff-range"><label class="db-ctl db-ctl-sm">From <input type="date" id="stFrom" value="'+DASH.staffFrom+'" onchange="staffCustom()"/></label>' +
+         '<label class="db-ctl db-ctl-sm">To <input type="date" id="stTo" value="'+DASH.staffTo+'" onchange="staffCustom()"/></label></div>';
+  if(DASH.staffPreset!=="same" && DASH.staffFrom)
+    h += '<div class="db-foot" style="margin:-4px 0 8px">'+(DASH.staffLoading?'Loading… ':'')+'Showing '+dkLabel(DASH.staffFrom)+(DASH.staffTo!==DASH.staffFrom?' – '+dkLabel(DASH.staffTo):'')+' '+DASH.staffTo.slice(0,4)+'</div>';
+  if(staffRows.length===0) h += '<div class="db-empty">No feedback in these dates</div>';
   else {
     h += '<div class="db-scroll"><table class="db-t"><thead><tr><th scope="col" style="width:8%">#</th><th scope="col" style="width:36%">Staff</th>' +
       '<th scope="col" style="width:14%" class="r">Count</th><th scope="col" style="width:16%" class="r">Mobile</th><th scope="col" style="width:13%" class="r">CSI</th><th scope="col" style="width:13%" class="r">Neg.</th></tr></thead><tbody>';
     var rank=0;
-    D.staff.forEach(function(s){
+    staffRows.forEach(function(s){
       if(!s.is_system) rank++;
       h += '<tr><td class="'+(!s.is_system&&rank<=3?'top':'')+'">'+(s.is_system?'—':rank)+'</td>' +
         '<th scope="row" class="'+(s.is_system?'muted':'')+'">'+esc(s.name)+'</th>' +
@@ -1675,8 +1736,10 @@ function paintDashboard(){
         '<td class="r">'+(s.csi!==null?s.csi+'%':'—')+'</td><td class="r">'+s.negative+'</td></tr>';
     });
     h += '</tbody></table></div>';
-    if(D.staff.some(function(s){return s.name==="Not recorded";}))
+    if(staffRows.some(function(s){return s.name==="Not recorded";}))
       h += '<div class="db-foot">"Not recorded" = feedback saved before staff names were tracked.</div>';
+    if(staffRows.some(function(s){return s.name==="Customer (QR)";}))
+      h += '<div class="db-foot">"Customer (QR)" = filled on the QR feedback page, which has no staff login. Use <b>New Feedback</b> in the app to credit a staff member.</div>';
   }
   h += '</section>';
 
@@ -1724,7 +1787,7 @@ function biggestLeak(S){
 }
 function pctOf(a,b){ return b ? Math.round(a/b*100) : 0; }
 function jsq(s){ return String(s).replace(/&/g,"&amp;").replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
-function kpiCell(l,v,d){ return '<div class="db-kpi"><div class="db-kpi-l">'+l+'</div><div class="db-kpi-v">'+v+' '+(d||'')+'</div></div>'; }
+function kpiCell(l,v,d,cls){ return '<div class="db-kpi '+(cls||'')+'"><div class="db-kpi-l">'+l+'</div><div class="db-kpi-v">'+v+'</div><div class="db-kpi-d">'+(d||'&nbsp;')+'</div></div>'; }
 function healthBox(l,v,cls){ return '<div class="db-hbox '+cls+'"><div>'+l+'</div><b>'+v+'</b></div>'; }
 function heatCell(n,max){
   if(!n) return '<td class="h0">0</td>';
@@ -1747,7 +1810,7 @@ function insightBoxes(S, SA, sec, total){
   var cum=0, cnt=0;
   for(var i=0;i<S.reasonList.length;i++){ cum+=S.reasons[S.reasonList[i]]; cnt++; if(cum/total>=0.8) break; }
   if(total) out += '<div class="db-ins red"><b>'+cnt+' reason'+(cnt>1?'s':'')+'</b> explain '+pctOf(cum,total)+'% of '+(sec?esc(sec)+' ':'')+'diverts: '+
-    S.reasonList.slice(0,cnt).map(esc).join(", ")+'. Fix these first.</div>';
+    S.reasonList.slice(0,Math.min(cnt,3)).map(esc).join(", ")+(cnt>3?' and '+(cnt-3)+' more':'')+'. Fix these first.</div>';
   if(!sec && SA.sectionList.length){
     var top=SA.sectionList[0], m=SA.matrix[top];
     var tr=Object.keys(m).sort(function(a,b){return m[b]-m[a];})[0];
