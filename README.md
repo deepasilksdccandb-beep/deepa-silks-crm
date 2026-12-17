@@ -30,3 +30,26 @@ Status colours keep their meaning: green = good, amber = mid / partial, crimson 
 
 Tagline "தீப வணக்கம்" (font: Noto Serif Tamil from Google Fonts) appears under the logo on the login / lock screens and the customer feedback page.
 Every page ends with "Powered by" + the C&B logo (`site/cnb-logo.png`).
+
+## Update — December 2026
+
+### What changed
+| File | Change |
+|---|---|
+| `app.html` | New **Action Board dashboard**: period filter (Today, Yesterday, Last 7 / 30 days, This month, Last month, Custom), section filter, action cards (overdue coming-back customers, aging 8+ days, biggest leak, uncalled negative feedback), KPIs vs previous period, section × reason chart and heat map, divert trend, call list, staff-wise feedback, divert health, Day End Report button |
+| `feedback.html` | Optional **Wedding Anniversary** in Customer Details |
+| `feedback-list.html` | Date range filter: Today, Yesterday, Last 7 days, Last 30 days, This month, Last month, or From/To. Shows who collected each feedback and the anniversary |
+| `divert.html` | **Others** for Reason and Section (opens a text box, saved as "Others: …"). **Download** button: section-wise Excel and PDF, with section / status / date filters. The PDF prints Tamil, Hindi and English correctly |
+| `mrm-report.html` | Staff-wise feedback table (page 9) |
+| `backend/crm/Code.gs` | New `get_insights` action for the dashboard; saves `cust_anniversary` and `collected_by` (the staff member's **Name** from User Management) with each feedback; checks the "Others" text on diverts |
+| `backend/crm/ArchiveOldData.gs` | Keeps archive headers in step when new columns are added |
+
+### Deploy
+1. Replace the site files in git (same names as before) and push.
+2. Apps Script: replace `Code.gs` and `ArchiveOldData.gs` → **Deploy → New Deployment**. If the /exec URL changes, update `CRM_API_URL` in `config.js`.
+3. Nothing to add in the sheet: the `feedback` tab gets two new columns, `cust_anniversary` and `collected_by`, automatically on the next save.
+
+### Notes
+- Feedback saved before this update shows as "Not recorded" in staff-wise views; QR self-fills show as "Customer (QR)".
+- NPS and CSI logic is unchanged.
+- PDF download opens a print page in a new tab; choose **Save as PDF** as the printer (A4 landscape).

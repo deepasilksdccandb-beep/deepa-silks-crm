@@ -188,6 +188,16 @@ input,select,textarea{font-family:inherit;outline:0}
 
 /* ── Filter bar ── */
 .filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.export-panel{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius);
+  padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.export-title{font-size:14px;font-weight:600;margin-bottom:12px}
+.export-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.export-grid label{display:block;font-size:11px;font-weight:500;color:var(--ink-60);
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.export-grid select,.export-grid input{width:100%;padding:8px 10px;border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);font-size:13px;background:var(--white);color:var(--ink)}
+.export-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.export-note{font-size:11px;color:var(--ink-60)}
 .filter-select{padding:7px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);
   font-size:12px;color:var(--ink);background:var(--white);appearance:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231A1A2E' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
@@ -383,7 +393,9 @@ function renderList(list){
       '<option value="cannot_fulfill">Cannot Fulfill</option>' +
     '</select>' +
     '<span class="filter-count">'+list.length+' entries</span>' +
-  '</div>';
+    '<button class="btn btn-sm btn-ghost" style="margin-left:auto" onclick="toggleExport()">⬇ Download</button>' +
+  '</div>' +
+  renderExportPanel();
 
   if(list.length===0){
     html += '<div class="empty"><div class="empty-icon">📋</div>' +
@@ -653,11 +665,15 @@ function renderNewForm(){
     sectOptions += '<option value="'+esc(s.section_id)+'">'+esc(s.section_name)+
       ' ('+esc(s.type)+')</option>';
   });
+  sectOptions += '<option value="OTHER">Others (type below)</option>';
 
   var reasonOptions = '<option value="">— Select Reason —</option>';
   REASONS.forEach(function(r){
+    // "Others" is added once at the end, with its own text box
+    if(/^others?$/i.test(String(r.reason_text||"").trim())) return;
     reasonOptions += '<option value="'+esc(r.reason_text)+'">'+esc(r.reason_text)+'</option>';
   });
+  reasonOptions += '<option value="__OTHER__">Others (type below)</option>';
 
   var html = '<div class="fade-in">' +
   '<div class="form-wrap">' +
@@ -698,7 +714,9 @@ function renderNewForm(){
   '<div class="form-section">' +
     '<div class="form-section-title">Reason for Divert</div>' +
     '<div class="field"><label>Reason <span class="req">*</span></label>' +
-      '<select id="f_reason">'+reasonOptions+'</select></div>' +
+      '<select id="f_reason" onchange="toggleOther(\'f_reason\',\'f_reason_other_wrap\',\'__OTHER__\')">'+reasonOptions+'</select></div>' +
+    '<div class="field" id="f_reason_other_wrap" style="display:none"><label>Type the reason <span class="req">*</span></label>' +
+      '<input id="f_reason_other" type="text" maxlength="80" placeholder="e.g. Wanted matching blouse"/></div>' +
     '<div class="field"><label>Detailed Remarks <span class="opt">Optional</span></label>' +
       '<textarea id="f_remarks" placeholder="Any specific details about what the customer wanted…"></textarea></div>' +
   '</div>' +
@@ -708,7 +726,9 @@ function renderNewForm(){
     '<div class="form-section-title">Product Details</div>' +
     '<div class="field-row">' +
       '<div class="field"><label>Section <span class="req">*</span></label>' +
-        '<select id="f_section">'+sectOptions+'</select></div>' +
+        '<select id="f_section" onchange="toggleOther(\'f_section\',\'f_section_other_wrap\',\'OTHER\')">'+sectOptions+'</select>' +
+        '<div id="f_section_other_wrap" style="display:none;margin-top:8px">' +
+          '<input id="f_section_other" type="text" maxlength="60" placeholder="Type the section name *"/></div></div>' +
       '<div class="field"><label>Product Wanted <span class="req">*</span></label>' +
         '<input id="f_product" type="text" placeholder="Product name or description"/></div>' +
     '</div>' +
@@ -741,6 +761,14 @@ function renderNewForm(){
   document.getElementById("mainContent").innerHTML = html;
 }
 
+function toggleOther(selId, wrapId, otherVal){
+  var sel=document.getElementById(selId), wrap=document.getElementById(wrapId);
+  if(!sel||!wrap) return;
+  var on = sel.value===otherVal;
+  wrap.style.display = on ? "" : "none";
+  if(on){ var inp=wrap.querySelector("input"); if(inp) inp.focus(); }
+}
+
 function setCB(val){
   cbState = cbState===val ? "" : val;
   renderNewForm();
@@ -755,15 +783,26 @@ function createDivert(){
   var reason = gv("f_reason");
 
   if(!sectId) { showAlert(alert,"Please select a section."); return; }
+  var sectName = sectEl.options[sectEl.selectedIndex].text.split(" (")[0];
+  if(sectId==="OTHER"){
+    var so = gv("f_section_other");
+    if(!so){ showAlert(alert,"Please type the section name for Others."); return; }
+    sectName = "Others: "+so;
+  }
   if(!prod)   { showAlert(alert,"Product name is required."); return; }
   if(!reason) { showAlert(alert,"Please select a reason."); return; }
+  if(reason==="__OTHER__"){
+    var ro = gv("f_reason_other");
+    if(!ro){ showAlert(alert,"Please type the reason for Others."); return; }
+    reason = "Others: "+ro;
+  }
   if(!cbState){ showAlert(alert,"Please select if the customer is coming back or not."); return; }
 
   var body = {
     action:           "create_divert",
     date:             dateKeyIST(),
     section_id:       sectId,
-    section_name:     sectEl.options[sectEl.selectedIndex].text.split(" (")[0],
+    section_name:     sectName,
     product_wanted:   prod,
     qty:              gv("f_qty"),
     price_range:      gv("f_price"),
@@ -797,10 +836,7 @@ function createDivert(){
     if(btn)  btn.disabled=false;
     if(spin) spin.classList.remove("show");
     if(res.ok){
-      toast("Divert raised","ID: "+res.divert_id+
-        (body.section_id && SECTIONS.find(function(s){return s.section_id===body.section_id;}) &&
-         SECTIONS.find(function(s){return s.section_id===body.section_id;}).manager_email
-          ? " · PM notified by email" : ""),"success");
+      toast("Divert raised","ID: "+res.divert_id,"success");
       cbState = "";
       /* Refresh */
       api({action:"get_diverts"}).then(function(r){
@@ -815,6 +851,270 @@ function createDivert(){
     if(spin) spin.classList.remove("show");
     showAlert(alert,"Connection error. Please try again.");
   });
+}
+
+
+/* ============================================================
+   DOWNLOAD — section-wise Excel / PDF
+   ============================================================ */
+var EXPORT_OPEN = false;
+var STATUS_LABEL = {open:"Open", sourcing:"Sourcing", available:"Available",
+  closed:"Closed", cannot_fulfill:"Cannot Fulfill"};
+
+function toggleExport(){
+  EXPORT_OPEN = !EXPORT_OPEN;
+  var el = document.getElementById("exportPanel");
+  if(el) el.style.display = EXPORT_OPEN ? "" : "none";
+}
+
+// Section groups present in the data (configured sections + "Others")
+function exportSections(){
+  var names = [];
+  SECTIONS.forEach(function(s){ if(names.indexOf(s.section_name)===-1) names.push(s.section_name); });
+  DIVERTS.forEach(function(d){
+    var g = sectionGroup(d);
+    if(names.indexOf(g)===-1) names.push(g);
+  });
+  return names;
+}
+function sectionGroup(d){
+  if(String(d.section_id)==="OTHER" || /^Others:/.test(String(d.section_name||""))) return "Others";
+  return String(d.section_name||"—");
+}
+
+function renderExportPanel(){
+  var opts = '<option value="">All sections (one sheet / page each)</option>';
+  exportSections().forEach(function(n){ opts += '<option value="'+esc(n)+'">'+esc(n)+'</option>'; });
+  return '<div class="export-panel" id="exportPanel" style="'+(EXPORT_OPEN?'':'display:none')+'">' +
+    '<div class="export-title">Download Divert Register</div>' +
+    '<div class="export-grid">' +
+      '<div><label for="ex_section">Section</label><select id="ex_section">'+opts+'</select></div>' +
+      '<div><label for="ex_status">Status</label><select id="ex_status">' +
+        '<option value="">All status</option>' +
+        '<option value="pending">Open + Sourcing</option>' +
+        '<option value="open">Open</option><option value="sourcing">Sourcing</option>' +
+        '<option value="available">Available</option><option value="closed">Closed</option>' +
+        '<option value="cannot_fulfill">Cannot Fulfill</option></select></div>' +
+      '<div><label for="ex_from">From</label><input type="date" id="ex_from"/></div>' +
+      '<div><label for="ex_to">To</label><input type="date" id="ex_to"/></div>' +
+    '</div>' +
+    '<div class="export-actions">' +
+      '<button class="btn btn-sm btn-teal" id="exXlsBtn" onclick="downloadExcel()">⬇ Excel</button>' +
+      '<button class="btn btn-sm btn-primary" id="exPdfBtn" onclick="downloadPDF()">⬇ PDF</button>' +
+      '<span class="export-note" id="exNote">Leave dates empty for all dates.</span>' +
+    '</div>' +
+  '</div>';
+}
+
+function dKey(v){ // DD/MM/YYYY… or YYYY-MM-DD… → YYYY-MM-DD
+  var s=String(v||"").trim(), m=s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  if(m) return m[3]+"-"+m[2]+"-"+m[1];
+  if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
+  return "";
+}
+
+function exportRows(){
+  var sec = gv("ex_section"), st = gv("ex_status"), from = gv("ex_from"), to = gv("ex_to");
+  if(from && to && from > to){ var t=from; from=to; to=t; }
+  var rows = DIVERTS.filter(function(d){
+    if(sec && sectionGroup(d)!==sec) return false;
+    if(st==="pending"){ if(d.status!=="open" && d.status!=="sourcing") return false; }
+    else if(st && d.status!==st) return false;
+    var k = dKey(d.date);
+    if(from && (!k || k < from)) return false;
+    if(to   && (!k || k > to))   return false;
+    return true;
+  });
+  // Oldest first inside each section
+  rows.sort(function(a,b){ var ka=dKey(a.date), kb=dKey(b.date); return ka<kb?-1:ka>kb?1:0; });
+  return { rows:rows, sec:sec, st:st, from:from, to:to };
+}
+
+function exportLabel(f){
+  var p = [];
+  p.push(f.sec ? f.sec : "All sections");
+  if(f.from || f.to) p.push((f.from?fmtDate(f.from,true):"start")+" to "+(f.to?fmtDate(f.to,true):"today"));
+  else p.push("All dates");
+  var stl = f.st==="pending" ? "Open + Sourcing" : (f.st ? STATUS_LABEL[f.st]||f.st : "All status");
+  p.push(stl);
+  return p.join(" · ");
+}
+
+function groupBySection(rows){
+  var order = exportSections(), groups = {};
+  rows.forEach(function(d){ var g=sectionGroup(d); (groups[g]=groups[g]||[]).push(d); });
+  return order.filter(function(n){ return groups[n]; }).map(function(n){ return {name:n, rows:groups[n]}; });
+}
+
+function countStatus(rows){
+  var c={total:rows.length, open:0, sourcing:0, available:0, closed:0, cannot_fulfill:0};
+  rows.forEach(function(d){ if(c[d.status]!==undefined) c[d.status]++; });
+  return c;
+}
+
+var XL_COLS = [
+  ["Divert ID","divert_id"],["Date","date"],["Time","time"],["Section","section_name"],
+  ["Product Wanted","product_wanted"],["Qty","qty"],["Price Range","price_range"],
+  ["Fabric / Occasion","fabric_occasion"],["Reason","reason_code"],["Remarks","detailed_remarks"],
+  ["Coming Back","coming_back"],["Expected Date","expected_date"],["Customer","cust_name"],
+  ["Mobile","cust_mobile"],["Status","status"],["Raised By","raised_by"],
+  ["PM Action","pm_action"],["Admin Remark","admin_remark"],["Closed At","closed_at"]
+];
+function cellVal(d,key){
+  var v = d[key];
+  if(key==="status") return STATUS_LABEL[v]||v||"";
+  if(key==="date"||key==="expected_date") return fmtDate(v,true)==="—"?"":fmtDate(v,true);
+  if(key==="closed_at") return fmtDate(v)==="—"?"":fmtDate(v);
+  return v===undefined||v===null?"":String(v);
+}
+
+function loadScript(url){
+  return new Promise(function(res,rej){
+    var s=document.createElement("script"); s.src=url; s.onload=res;
+    s.onerror=function(){ rej(new Error("Could not load "+url)); };
+    document.head.appendChild(s);
+  });
+}
+function exNote(msg,isErr){
+  var n=document.getElementById("exNote");
+  if(n){ n.textContent=msg; n.style.color=isErr?"var(--crimson)":""; }
+}
+function fileStamp(f){
+  var base = "Deepa_Silks_Diverts_"+(f.sec?f.sec.replace(/[^A-Za-z0-9]+/g,"_"):"All_Sections");
+  var d = nowIST();
+  return base+"_"+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+}
+function safeSheetName(n, used){
+  var s = String(n).replace(/[\[\]\*\?\/\\:]/g," ").slice(0,31).trim() || "Sheet";
+  var b = s, i = 2;
+  while(used[s]){ s = b.slice(0,28)+" "+(i++); }
+  used[s]=1; return s;
+}
+
+function downloadExcel(){
+  var f = exportRows();
+  if(f.rows.length===0){ exNote("No diverts match these filters.",true); return; }
+  var go = function(){
+    var wb = XLSX.utils.book_new(), used = {}, groups = groupBySection(f.rows);
+    // Summary sheet
+    var sum = [["Deepa Silks — Divert Register"],[exportLabel(f)],[],
+      ["Section","Total","Open","Sourcing","Available","Closed","Cannot Fulfill"]];
+    groups.forEach(function(g){
+      var c=countStatus(g.rows);
+      sum.push([g.name,c.total,c.open,c.sourcing,c.available,c.closed,c.cannot_fulfill]);
+    });
+    var t=countStatus(f.rows);
+    sum.push(["Total",t.total,t.open,t.sourcing,t.available,t.closed,t.cannot_fulfill]);
+    var ws0 = XLSX.utils.aoa_to_sheet(sum);
+    ws0["!cols"]=[{wch:26},{wch:8},{wch:8},{wch:10},{wch:10},{wch:8},{wch:14}];
+    XLSX.utils.book_append_sheet(wb, ws0, safeSheetName("Summary",used));
+    // One sheet per section
+    groups.forEach(function(g){
+      var aoa=[XL_COLS.map(function(c){return c[0];})];
+      g.rows.forEach(function(d){ aoa.push(XL_COLS.map(function(c){ return cellVal(d,c[1]); })); });
+      var ws=XLSX.utils.aoa_to_sheet(aoa);
+      ws["!cols"]=XL_COLS.map(function(c){ return {wch: c[0]==="Remarks"||c[0]==="Product Wanted"||c[0]==="Reason"?28:14}; });
+      ws["!autofilter"]={ref: ws["!ref"]};
+      XLSX.utils.book_append_sheet(wb, ws, safeSheetName(g.name,used));
+    });
+    XLSX.writeFile(wb, fileStamp(f)+".xlsx");
+    exNote("Excel downloaded — "+f.rows.length+" diverts.");
+  };
+  if(window.XLSX) return go();
+  exNote("Preparing Excel…");
+  loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js")
+    .then(go).catch(function(e){ exNote(e.message+". Check internet.",true); });
+}
+
+/* PDF — built as a print page so Tamil, Hindi and English all render
+   correctly (the browser shapes the letters). The browser's "Save as PDF"
+   creates the file; the file name comes from the page title. */
+function downloadPDF(){
+  var f = exportRows();
+  if(f.rows.length===0){ exNote("No diverts match these filters.",true); return; }
+  var html = buildPdfHtml(f);
+  var win = window.open("", "_blank");
+  if(win && win.document){
+    win.document.open(); win.document.write(html); win.document.close();
+    exNote("PDF opened in a new tab — choose \u201cSave as PDF\u201d.");
+    return;
+  }
+  // Pop-up blocked → print from a hidden frame instead
+  var fr = document.getElementById("pdfFrame");
+  if(fr) fr.parentNode.removeChild(fr);
+  fr = document.createElement("iframe");
+  fr.id = "pdfFrame";
+  fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+  document.body.appendChild(fr);
+  fr.contentWindow.document.open(); fr.contentWindow.document.write(html.replace("/*AUTO*/","")); fr.contentWindow.document.close();
+  exNote("Choose \u201cSave as PDF\u201d in the print window.");
+}
+
+function buildPdfHtml(f){
+  var groups = groupBySection(f.rows), t = countStatus(f.rows);
+  var gn = nowIST();
+  var gen = String(gn.getDate()).padStart(2,"0")+"/"+String(gn.getMonth()+1).padStart(2,"0")+"/"+gn.getFullYear()+" "+
+            String(gn.getHours()).padStart(2,"0")+":"+String(gn.getMinutes()).padStart(2,"0");
+  function counts(rows){ var c=countStatus(rows);
+    return c.total+" diverts · Open "+c.open+" · Sourcing "+c.sourcing+" · Available "+c.available+
+      " · Closed "+c.closed+" · Cannot fulfill "+c.cannot_fulfill; }
+  function band(title, sub){
+    return '<div class="band"><div><div class="brand">Deepa Silks — Divert Register</div>' +
+      '<div class="meta">'+esc(exportLabel(f))+'</div></div><div class="meta">Generated '+gen+'</div></div>' +
+      '<h2>'+esc(title)+'</h2><div class="sub">'+esc(sub)+'</div>';
+  }
+  var body = '';
+  if(groups.length>1){
+    body += '<section>' + band("Summary by section", counts(f.rows)) +
+      '<table class="sum"><thead><tr><th>Section</th><th>Total</th><th>Open</th><th>Sourcing</th><th>Available</th><th>Closed</th><th>Cannot Fulfill</th></tr></thead><tbody>' +
+      groups.map(function(g){ var c=countStatus(g.rows);
+        return '<tr><td>'+esc(g.name)+'</td><td>'+c.total+'</td><td>'+c.open+'</td><td>'+c.sourcing+'</td><td>'+c.available+'</td><td>'+c.closed+'</td><td>'+c.cannot_fulfill+'</td></tr>'; }).join("") +
+      '</tbody><tfoot><tr><td>Total</td><td>'+t.total+'</td><td>'+t.open+'</td><td>'+t.sourcing+'</td><td>'+t.available+'</td><td>'+t.closed+'</td><td>'+t.cannot_fulfill+'</td></tr></tfoot></table></section>';
+  }
+  groups.forEach(function(g){
+    body += '<section>' + band(g.name, counts(g.rows)) +
+      '<table class="reg"><thead><tr><th style="width:7%">Date</th><th style="width:13%">Product</th><th style="width:4%">Qty</th>' +
+      '<th style="width:6%">Price</th><th style="width:13%">Reason</th><th style="width:15%">Remarks</th><th style="width:8%">Coming back</th>' +
+      '<th style="width:9%">Customer</th><th style="width:8%">Mobile</th><th style="width:7%">Status</th><th style="width:10%">PM Action</th></tr></thead><tbody>' +
+      g.rows.map(function(d){
+        var back = d.coming_back==="Yes" ? "Yes"+(d.expected_date?" ("+cellVal(d,"expected_date")+")":"") : "No";
+        return '<tr><td>'+esc(cellVal(d,"date"))+'</td><td>'+esc(cellVal(d,"product_wanted"))+'</td><td>'+esc(cellVal(d,"qty"))+'</td>' +
+          '<td>'+esc(cellVal(d,"price_range"))+'</td><td>'+esc(cellVal(d,"reason_code"))+'</td><td>'+esc(cellVal(d,"detailed_remarks"))+'</td>' +
+          '<td>'+esc(back)+'</td><td>'+esc(cellVal(d,"cust_name"))+'</td><td>'+esc(cellVal(d,"cust_mobile"))+'</td>' +
+          '<td class="st st-'+esc(d.status)+'">'+esc(cellVal(d,"status"))+'</td><td>'+esc(cellVal(d,"pm_action"))+'</td></tr>';
+      }).join("") + '</tbody></table></section>';
+  });
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>' +
+    '<title>'+esc(fileStamp(f))+'</title>' +
+    '<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet"/>' +
+    '<style>' +
+    '@page{size:A4 landscape;margin:10mm}' +
+    '*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    'body{margin:0;font-family:"DM Sans","Noto Sans Tamil","Noto Sans Devanagari","Nirmala UI","Latha","Mangal",sans-serif;color:#1A1A2E;font-size:10.5px}' +
+    '.bar{position:sticky;top:0;background:#FDECEE;padding:10px 16px;display:flex;gap:12px;align-items:center;font-size:13px;border-bottom:1px solid #F2C7CD}' +
+    '.bar button{background:#B5122A;color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}' +
+    '.wrap{padding:0 16px}' +
+    'section{break-after:page;padding-top:12px}section:last-child{break-after:auto}' +
+    '.band{background:#B5122A;color:#fff;border-radius:6px;padding:10px 14px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}' +
+    '.brand{font-size:16px;font-weight:700}.meta{font-size:10.5px;opacity:.92}' +
+    'h2{font-size:15px;margin:12px 0 2px}.sub{color:#625A66;margin-bottom:8px}' +
+    'table{width:100%;border-collapse:collapse;table-layout:fixed}' +
+    'th{background:#B5122A;color:#fff;text-align:left;padding:6px 5px;font-size:10px;font-weight:600}' +
+    'td{padding:5px;border-bottom:1px solid #EBE4E4;vertical-align:top;word-wrap:break-word;overflow-wrap:anywhere}' +
+    'tbody tr:nth-child(even) td{background:#FAF7F7}' +
+    'tr{break-inside:avoid}thead{display:table-header-group}' +
+    '.sum td,.sum th{font-size:12px;padding:7px 8px}.sum tfoot td{font-weight:700;background:#FDECEE}' +
+    '.st{font-weight:600}.st-open{color:#C0392B}.st-sourcing{color:#8A5A12}.st-available{color:#1E7A1E}.st-closed{color:#1E7A1E}.st-cannot_fulfill{color:#625A66}' +
+    '.foot{text-align:center;color:#8A8290;font-size:9px;padding:10px}' +
+    '@media print{.bar{display:none}.wrap{padding:0}}' +
+    '</style></head><body>' +
+    '<div class="bar"><button onclick="window.print()">Save as PDF / Print</button>' +
+    '<span>In the print window choose <b>Save as PDF</b> as the printer. Layout: A4 landscape.</span></div>' +
+    '<div class="wrap">' + body + '<div class="foot">Deepa Silks · Divert Register · Powered by C&amp;B Consulting &amp; Beyond</div></div>' +
+    '<script>(function(){function go(){setTimeout(function(){window.focus();window.print();},300);}' +
+    'var done=false;function once(){if(done)return;done=true;go();}' +
+    'if(document.fonts&&document.fonts.ready){document.fonts.ready.then(once);}setTimeout(once,2500);/*AUTO*/})();<\/script>' +
+    '</body></html>';
 }
 
 /* ── Toast ── */

@@ -306,7 +306,7 @@ var formState  = {
   others:   {}, // q_id → open text if "Others" selected
   area:     "",
   your_voice:"",
-  cust_name:"", cust_mobile:"", cust_dob:"",
+  cust_name:"", cust_mobile:"", cust_dob:"", cust_anniversary:"",
   personalOpen: false,
 };
 
@@ -423,9 +423,14 @@ function renderForm() {
           '<input type="tel" id="custMobile" placeholder="10-digit mobile" maxlength="10" ' +
           'value="' + esc(formState.cust_mobile) + '" oninput="formState.cust_mobile=this.value"/></div>' +
       '</div>' +
-      '<div class="field"><label>Date of Birth</label>' +
-        '<input type="date" id="custDob" value="' + esc(formState.cust_dob) + '" ' +
-        'oninput="formState.cust_dob=this.value"/></div>' +
+      '<div class="field-row">' +
+        '<div class="field"><label>Date of Birth</label>' +
+          '<input type="date" id="custDob" value="' + esc(formState.cust_dob) + '" ' +
+          'oninput="formState.cust_dob=this.value"/></div>' +
+        '<div class="field"><label>Wedding Anniversary <span style="font-weight:400;color:var(--ink-30)">(optional)</span></label>' +
+          '<input type="date" id="custAnniv" value="' + esc(formState.cust_anniversary) + '" ' +
+          'oninput="formState.cust_anniversary=this.value"/></div>' +
+      '</div>' +
     '</div>' +
   '</div>';
 
@@ -566,6 +571,7 @@ function resetForm() {
   formState.cust_name    = "";
   formState.cust_mobile  = "";
   formState.cust_dob     = "";
+  formState.cust_anniversary = "";
   formState.personalOpen = false;
   renderForm();
 }
@@ -624,6 +630,7 @@ function submitFeedback() {
     cust_name:   document.getElementById("custName")   ? document.getElementById("custName").value.trim()   : "",
     cust_mobile: document.getElementById("custMobile") ? document.getElementById("custMobile").value.trim() : "",
     cust_dob:    document.getElementById("custDob")    ? document.getElementById("custDob").value            : "",
+    cust_anniversary: document.getElementById("custAnniv") ? document.getElementById("custAnniv").value : "",
   };
 
   // Map answers to q0..q7
@@ -694,7 +701,7 @@ function newEntry() {
   formState = {
     source:"staff", answers:{}, others:{},
     area:"", your_voice:"",
-    cust_name:"", cust_mobile:"", cust_dob:"",
+    cust_name:"", cust_mobile:"", cust_dob:"", cust_anniversary:"",
     personalOpen:false,
   };
   renderForm();

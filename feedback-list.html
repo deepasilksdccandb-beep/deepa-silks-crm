@@ -139,6 +139,14 @@ input,select,textarea{font-family:inherit;outline:0}
 .btn-filter{padding:7px 16px;border-radius:var(--radius-sm);background:var(--navy);
   color:#fff;font-size:12px;font-weight:500;border:0;cursor:pointer;font-family:inherit}
 .count-label{font-size:12px;color:var(--ink-30);margin-left:auto}
+.filter-bar{background:var(--white);border-bottom:1px solid var(--border);
+  padding:10px 24px;display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;
+  position:sticky;z-index:40}
+.preset-row{display:flex;flex-wrap:wrap;gap:6px}
+.preset-btn{padding:6px 12px;border-radius:999px;border:1.5px solid var(--border);
+  background:var(--white);color:var(--ink-60);font-size:12px;font-weight:500;cursor:pointer;font-family:inherit}
+.preset-btn.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.range-lbl{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-60)}
 
 /* ── Main ── */
 .main{max-width:860px;margin:0 auto;padding:20px 20px 60px}
@@ -289,7 +297,16 @@ input,select,textarea{font-family:inherit;outline:0}
 <!-- Feedback List filters -->
 <div id="feedbackFilterBar" class="filter-bar" style="top:97px">
   <span style="font-size:12px;color:var(--ink-60);font-weight:500">Filter:</span>
-  <input type="date" id="filterDate" class="filter-input" onchange="applyFilter()"/>
+  <div class="preset-row" id="presetRow">
+    <button class="preset-btn active" data-p="today"     onclick="setPreset('today')">Today</button>
+    <button class="preset-btn" data-p="yesterday"        onclick="setPreset('yesterday')">Yesterday</button>
+    <button class="preset-btn" data-p="last7"            onclick="setPreset('last7')">Last 7 days</button>
+    <button class="preset-btn" data-p="last30"           onclick="setPreset('last30')">Last 30 days</button>
+    <button class="preset-btn" data-p="thismonth"        onclick="setPreset('thismonth')">This month</button>
+    <button class="preset-btn" data-p="lastmonth"        onclick="setPreset('lastmonth')">Last month</button>
+  </div>
+  <label class="range-lbl">From <input type="date" id="filterFrom" class="filter-input" onchange="customRange()"/></label>
+  <label class="range-lbl">To <input type="date" id="filterTo" class="filter-input" onchange="customRange()"/></label>
   <select id="filterStatus" class="filter-select" onchange="applyFilter()">
     <option value="">All Status</option>
     <option value="new">New</option>
@@ -764,7 +781,8 @@ function boot(){
   // Set today's date in both filters
   var now   = nowIST();
   var today = now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
-  document.getElementById("filterDate").value = today;
+  document.getElementById("filterFrom").value = today;
+  document.getElementById("filterTo").value   = today;
   document.getElementById("cqDate").value     = today;
 
   // Telecaller → default to call queue tab
@@ -807,16 +825,25 @@ function loadFeedback(){
 
 /* ── Filter ── */
 function applyFilter(){
-  var dateVal   = document.getElementById("filterDate").value;
+  var fromVal   = document.getElementById("filterFrom").value; // YYYY-MM-DD
+  var toVal     = document.getElementById("filterTo").value;
   var statusVal = document.getElementById("filterStatus").value;
+
+  // Keep From ≤ To
+  if(fromVal && toVal && fromVal > toVal){ var t=fromVal; fromVal=toVal; toVal=t; }
 
   var filtered = ALL_FB.slice();
 
-  if(dateVal){
-    var p=dateVal.split("-");
-    var dk=p[2]+"/"+p[1]+"/"+p[0]; // Convert YYYY-MM-DD to DD/MM/YYYY
-    filtered = filtered.filter(function(f){ return String(f.date).trim().slice(0,10)===dk; });
+  if(fromVal || toVal){
+    filtered = filtered.filter(function(f){
+      var k = fbDateKey(f.date);           // YYYY-MM-DD or ""
+      if(!k) return false;
+      if(fromVal && k < fromVal) return false;
+      if(toVal   && k > toVal)   return false;
+      return true;
+    });
   }
+  RANGE_FB = filtered.slice();             // for stats (all statuses)
   if(statusVal){
     filtered = filtered.filter(function(f){ return f.status===statusVal; });
   }
@@ -825,6 +852,40 @@ function applyFilter(){
   filtered = filtered.reverse();
   renderList(filtered);
 }
+
+/* ── Date range helpers ── */
+var RANGE_FB = [];
+function isoDay(d){
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+// "DD/MM/YYYY", "DD/MM/YYYY HH:MM…" or "YYYY-MM-DD…" → "YYYY-MM-DD"
+function fbDateKey(v){
+  var s=String(v||"").trim();
+  var m=s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  if(m) return m[3]+"-"+m[2]+"-"+m[1];
+  if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
+  return "";
+}
+function setPreset(p){
+  var today=nowIST(), from=new Date(today), to=new Date(today);
+  if(p==="yesterday"){ from.setDate(from.getDate()-1); to=new Date(from); }
+  else if(p==="last7"){ from.setDate(from.getDate()-6); }
+  else if(p==="last30"){ from.setDate(from.getDate()-29); }
+  else if(p==="thismonth"){ from=new Date(today.getFullYear(),today.getMonth(),1); }
+  else if(p==="lastmonth"){
+    from=new Date(today.getFullYear(),today.getMonth()-1,1);
+    to  =new Date(today.getFullYear(),today.getMonth(),0);
+  }
+  document.getElementById("filterFrom").value=isoDay(from);
+  document.getElementById("filterTo").value  =isoDay(to);
+  markPreset(p);
+  applyFilter();
+}
+function markPreset(p){
+  var btns=document.querySelectorAll("#presetRow .preset-btn");
+  for(var i=0;i<btns.length;i++) btns[i].classList.toggle("active", btns[i].getAttribute("data-p")===p);
+}
+function customRange(){ markPreset(""); applyFilter(); }
 
 /* ── Stats ── */
 function getStats(list){
@@ -841,13 +902,14 @@ function getStats(list){
 function renderList(list){
   document.getElementById("countLabel").textContent = list.length+" entries";
 
-  var s = getStats(ALL_FB); // stats from ALL (not filtered)
+  var base = RANGE_FB;           // stats for the selected date range (all statuses)
+  var s = getStats(base);
 
   var html = '<div class="fade-in">';
 
   // Stats
   html += '<div class="stats-row">';
-  html += statCard("Total",        ALL_FB.length, "navy");
+  html += statCard("Total",        base.length,   "navy");
   html += statCard("New",          s.new_,        "navy");
   html += statCard("Reviewed",     s.reviewed,    "gold");
   html += statCard("Action Taken", s.actioned,    "orange");
@@ -857,7 +919,7 @@ function renderList(list){
   if(list.length===0){
     html += '<div class="empty"><div class="empty-icon">💬</div>' +
       '<h3 style="font-size:16px;font-weight:500;color:var(--ink);margin-bottom:6px">No feedback found</h3>' +
-      '<p style="font-size:13px">Try changing the date or status filter</p></div>';
+      '<p style="font-size:13px">Try changing the date range or status filter</p></div>';
   } else {
     html += '<div class="fb-list">';
     list.forEach(function(fb){ html += renderCard(fb); });
@@ -898,6 +960,7 @@ function renderCard(fb){
           (fb.time?'<span>🕐 '+esc(fb.time)+'</span>':'') +
           (fb.cust_name?'<span>👤 '+esc(fb.cust_name)+'</span>':'') +
           (fb.cust_mobile?'<span>📞 '+esc(fb.cust_mobile)+'</span>':'') +
+          (fb.collected_by?'<span>✍️ '+esc(fb.collected_by)+'</span>':'') +
         '</div>' +
       '</div>' +
       '<div class="fb-right">' +
@@ -943,12 +1006,13 @@ function renderCardBody(fb){
   }
 
   /* Personal details */
-  var hasPers = fb.cust_name||fb.cust_mobile||fb.cust_dob;
+  var hasPers = fb.cust_name||fb.cust_mobile||fb.cust_dob||fb.cust_anniversary;
   if(hasPers){
     html += '<div class="personal-row">';
     if(fb.cust_name)   html += '<span class="personal-item">👤 '+esc(fb.cust_name)+'</span>';
     if(fb.cust_mobile) html += '<span class="personal-item">📞 '+esc(fb.cust_mobile)+'</span>';
     if(fb.cust_dob)    html += '<span class="personal-item">🎂 '+esc(fb.cust_dob)+'</span>';
+    if(fb.cust_anniversary) html += '<span class="personal-item">💍 Anniversary: '+esc(fmtDate(fb.cust_anniversary,true))+'</span>';
     html += '</div>';
   }
 

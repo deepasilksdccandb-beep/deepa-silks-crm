@@ -912,7 +912,9 @@ function renderReport(){
   // PAGE 9 — Team Performance
   html += page("Team Performance", "09",
     '<div class="section-title">Operational Metrics</div>' +
-    teamTable(ffData, fbData, divData)
+    teamTable(ffData, fbData, divData) +
+    '<div style="margin-top:20px" class="section-title">Staff-wise Feedback</div>' +
+    staffFeedbackTable(fbData)
   );
 
   // PAGE 10 — Highlights & Actions
@@ -1229,6 +1231,48 @@ function teamTable(ffData, fbData, divData){
     '<tr><td>Divert Resolution Rate</td><td>'+Math.round((divData.filter(function(d){return d.status==="closed";}).length/(divData.length||1))*100)+'%</td><td>'+(divData.filter(function(d){return d.status==="closed";}).length/(divData.length||1)>=0.7?"🟢 Good":"🟡 Improve")+'</td></tr>' +
     '<tr><td>Negative Feedback Response</td><td>Call queue active</td><td>🔵</td></tr>' +
   '</table>';
+}
+
+/* ── Staff-wise feedback (who collected each entry) ── */
+function fbCollector(f){
+  var c=String(f.collected_by||"").trim();
+  if(c) return c;
+  if(f.source==="qr_self") return "Customer (QR)";
+  return "Not recorded";            // entries saved before tracking started
+}
+function staffFeedbackTable(fbData){
+  if(fbData.length===0) return '<div style="color:var(--ink-60);font-size:13px">No feedback in this period.</div>';
+  var map={};
+  fbData.forEach(function(f){
+    var k=fbCollector(f);
+    (map[k]=map[k]||[]).push(f);
+  });
+  var keys=Object.keys(map).sort(function(a,b){
+    var sa=(a==="Customer (QR)"||a==="Not recorded")?1:0, sb=(b==="Customer (QR)"||b==="Not recorded")?1:0;
+    if(sa!==sb) return sa-sb;
+    return map[b].length-map[a].length;
+  });
+  var total=fbData.length;
+  var html='<table class="mrm-table" style="width:100%">' +
+    '<tr><th>Collected by</th><th style="text-align:right">Feedback</th><th style="text-align:right">Share</th>' +
+    '<th style="text-align:right">With mobile</th><th style="text-align:right">CSI</th><th style="text-align:right">Negative</th></tr>';
+  keys.forEach(function(k){
+    var rows=map[k], n=rows.length;
+    var mob=rows.filter(function(f){return String(f.cust_mobile||"").trim().length>=10;}).length;
+    var c=calcCSI(rows);
+    var neg=rows.filter(isNeg).length;
+    var muted=(k==="Customer (QR)"||k==="Not recorded");
+    html+='<tr><td'+(muted?' style="color:var(--ink-60)!important"':' style="font-weight:600"')+'>'+esc(k)+'</td>' +
+      '<td style="text-align:right;font-weight:700">'+n+'</td>' +
+      '<td style="text-align:right">'+Math.round(n/total*100)+'%</td>' +
+      '<td style="text-align:right">'+Math.round(mob/n*100)+'%</td>' +
+      '<td style="text-align:right">'+(c.score!==null?c.score+'%':'—')+'</td>' +
+      '<td style="text-align:right">'+neg+'</td></tr>';
+  });
+  html+='<tr><td style="font-weight:700">Total</td><td style="text-align:right;font-weight:700">'+total+'</td><td style="text-align:right">100%</td><td></td><td></td><td></td></tr>';
+  html+='</table>';
+  if(map["Not recorded"]) html+='<div style="font-size:11px;color:var(--ink-60);margin-top:6px">"Not recorded" = feedback saved before staff tracking was added.</div>';
+  return html;
 }
 
 function periodWins(cv, csi, nps, dr){
