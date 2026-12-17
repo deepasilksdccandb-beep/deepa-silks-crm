@@ -565,9 +565,9 @@ function tplStep2() {
   var listHtml = state.sections.length
     ? state.sections.map(function(s,i){
         return '<div class="section-row">' +
-          '<div class="section-tag">' + esc(s.name) +
+          '<div class="section-tag">' + escNT(s.name) +
             '<span>(' + (s.type==='sales'?'Sales':'Non-Sales') + ')</span>' +
-            (s.manager_email ? '<em>· ' + esc(s.manager_email) + '</em>' : '') +
+            (s.manager_email ? '<em>· ' + escNT(s.manager_email) + '</em>' : '') +
           '</div>' +
           '<button class="section-del" onclick="removeSection(' + i + ')">×</button>' +
         '</div>';
@@ -645,7 +645,7 @@ function tplStep3() {
     '</div>' +
     '<div class="summary-box">' +
       '<p style="font-size:11px;font-weight:500;color:var(--ink-60);text-transform:uppercase;letter-spacing:.09em;margin-bottom:10px">Setup Summary</p>' +
-      '<div class="summary-row"><span>Company</span><span>' + esc(state.company.name||'—') + '</span></div>' +
+      '<div class="summary-row"><span>Company</span><span>' + escNT(state.company.name||'—') + '</span></div>' +
       '<div class="summary-row"><span>Operating Hours</span><span>' + (state.company.op_start||'—') + ' → ' + (state.company.op_end||'—') + '</span></div>' +
       '<div class="summary-row"><span>Sections Added</span><span>' + state.sections.length + '</span></div>' +
     '</div>' +

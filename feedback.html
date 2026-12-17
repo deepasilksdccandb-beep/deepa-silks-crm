@@ -448,7 +448,7 @@ function renderForm() {
     html += '<div class="q-block">' +
       '<div class="q-label">' +
         '<span class="q-num">Q' + (qi + 1) + '</span>' +
-        esc(q.q_text) +
+        escNT(q.q_text) +
         (isMandatory
           ? ' <span class="req">*</span>'
           : ' <span class="q-optional">(Optional)</span>') +
@@ -462,7 +462,7 @@ function renderForm() {
         (isOthers ? " others-btn" : "") +
         (isSelected ? " selected" : "") +
         '" onclick="selectOption(\'' + esc(q.q_id) + '\',\'' + esc(opt) + '\')">' +
-        esc(opt) + '</button>';
+        escNT(opt) + '</button>';
     });
 
     html += '</div>';

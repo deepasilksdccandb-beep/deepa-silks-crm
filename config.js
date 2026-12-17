@@ -65,3 +65,15 @@ function deepaNotConnected(){
     document.body.appendChild(d);
   }catch(e){}
 }
+
+// ── Sheet data is shown exactly as typed ─────────────────────
+// The language button (Google Translate) must only translate the
+// app's own labels. Anything that comes from the Google Sheet
+// (sections, reasons, products, names, remarks, questions, answers)
+// is wrapped with escNT(), which marks it "do not translate".
+function escNT(s){
+  var t = (typeof esc === "function") ? esc(s)
+        : String(s === null || s === undefined ? "" : s)
+            .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  return '<span class="notranslate" translate="no">' + t + '</span>';
+}

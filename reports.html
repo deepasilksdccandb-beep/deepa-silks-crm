@@ -794,8 +794,8 @@ function renderFeedback(){
       var topPct  = total>0 ? Math.round((answers[topAns]||0)/total*100) : 0;
 
       html += '<div class="score-card">' +
-        '<div class="score-q">'+esc(q.q_text)+'</div>' +
-        '<div style="font-size:13px;font-weight:500;color:var(--navy);margin-bottom:4px">'+esc(topAns)+'</div>' +
+        '<div class="score-q">'+escNT(q.q_text)+'</div>' +
+        '<div style="font-size:13px;font-weight:500;color:var(--navy);margin-bottom:4px">'+escNT(topAns)+'</div>' +
         '<div style="font-size:11px;color:var(--ink-30)">'+topPct+'% of responses · '+total+' answered</div>' +
         '<div class="score-bar"><div class="score-fill" style="width:'+topPct+'%"></div></div>' +
         '</div>';
@@ -828,7 +828,7 @@ function renderFeedback(){
       if(total===0) return;
 
       var maxA  = Math.max.apply(null, Object.values(answers));
-      html += '<div class="sec-divider">Q'+(qi+1)+' · '+esc(q.q_text)+'</div>';
+      html += '<div class="sec-divider">Q'+(qi+1)+' · '+escNT(q.q_text)+'</div>';
       html += '<div class="bar-chart" style="margin-bottom:16px">';
       Object.keys(answers).sort(function(a,b){return answers[b]-answers[a];}).forEach(function(ans){
         var pct = Math.round((answers[ans]/maxA)*100);
@@ -851,9 +851,9 @@ function renderFeedback(){
       '<div class="report-card-body"><div class="voice-list">';
     voices.slice(0,20).forEach(function(f){
       html += '<div class="voice-item">' +
-        '<div class="voice-text">'+esc(f.your_voice)+'</div>' +
-        '<div class="voice-meta">'+fmtDisplay(f.date)+' · '+esc(f.area||"—")+
-          (f.cust_name?' · '+esc(f.cust_name):'')+
+        '<div class="voice-text">'+escNT(f.your_voice)+'</div>' +
+        '<div class="voice-meta">'+fmtDisplay(f.date)+' · '+escNT(f.area||"—")+
+          (f.cust_name?' · '+escNT(f.cust_name):'')+
         '</div></div>';
     });
     if(voices.length>20){
@@ -1009,12 +1009,12 @@ function renderDivert(){
         var ageCls = days>=7?"aging-danger":days>=5?"aging-warn":"aging-ok";
         html += '<tr>' +
           
-          '<td><strong>'+esc(d.product_wanted)+'</strong></td>' +
-          '<td class="td-muted">'+esc(d.section_name)+'</td>' +
+          '<td><strong>'+escNT(d.product_wanted)+'</strong></td>' +
+          '<td class="td-muted">'+escNT(d.section_name)+'</td>' +
           '<td class="td-muted">'+fmtDate(d.date, true)+'</td>' +
           '<td class="'+ageCls+'">'+days+' days</td>' +
           '<td><span class="pill pill-'+(d.status==="sourcing"?"sourcing":"open")+'">'+d.status+'</span></td>' +
-          '<td class="td-muted">'+(d.cust_mobile?'📞 '+esc(d.cust_mobile):"—")+'</td>' +
+          '<td class="td-muted">'+(d.cust_mobile?'📞 '+escNT(d.cust_mobile):"—")+'</td>' +
         '</tr>';
       });
     html += '</tbody></table></div></div></div>';
@@ -1037,7 +1037,7 @@ function sCard(label,val,color,sub){
 
 function barRow(label, val, pct, colorCls, wide){
   return '<div class="bar-row">' +
-    '<div class="bar-label'+(wide?" wide":"")+'">'+esc(String(label))+'</div>' +
+    '<div class="bar-label'+(wide?" wide":"")+'">'+escNT(String(label))+'</div>' +
     '<div class="bar-track">' +
       '<div class="bar-fill '+colorCls+'" style="width:'+Math.max(pct,1)+'%"></div>' +
     '</div>' +
@@ -1671,9 +1671,9 @@ function renderImpactCard(m) {
 
   return '<div class="impact-card '+m.metStatus+'">' +
     '<div class="ic-label">'+esc(m.name)+'<span class="ic-target">Target: '+esc(m.targetLabel)+'</span></div>' +
-    '<div class="ic-value">'+esc(String(curDisp))+'</div>' +
+    '<div class="ic-value">'+escNT(String(curDisp))+'</div>' +
     '<div class="ic-compare">' +
-      '<span class="ic-prev">vs '+esc(String(prevDisp))+'</span>' +
+      '<span class="ic-prev">vs '+escNT(String(prevDisp))+'</span>' +
       changeHtml +
     '</div>' +
     '<div class="ic-status">'+statusEmoji+' '+esc(statusLabel)+'</div>' +

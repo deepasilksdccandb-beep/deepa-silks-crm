@@ -478,11 +478,11 @@ input,select,textarea{font-family:inherit;outline:0}
       <div class="sidebar-logo"><img src="logo.png" style="width:100%;height:100%;object-fit:contain;border-radius:9px"/></div>
       <div class="sidebar-brand-text">
         <h2>Retail CRM</h2>
-        <p id="companyName">Loading…</p>
+        <p id="companyName" translate="no" class="notranslate">Loading…</p>
       </div>
     </div>
     <div class="sidebar-user">
-      <div class="sidebar-user-name" id="userName">—</div>
+      <div class="sidebar-user-name notranslate" id="userName" translate="no">—</div>
       <div class="sidebar-user-role" id="userRole">—</div>
     </div>
     <nav class="sidebar-nav" id="sidebarNav"></nav>
@@ -661,7 +661,7 @@ function renderPrevBills() {
       'padding:12px 14px;background:var(--surface);border-radius:var(--radius-sm);' +
       'border:1px solid var(--border)">' +
       '<div style="min-width:110px">' +
-        '<div style="font-size:13px;font-weight:500">'+esc(day.display)+'</div>' +
+        '<div style="font-size:13px;font-weight:500">'+escNT(day.display)+'</div>' +
         '<div style="font-size:11px;color:'+savedCol+';margin-top:2px">'+esc(savedLbl)+'</div>' +
       '</div>' +
       '<input id="'+inputId+'" type="number" min="0" placeholder="Enter bills" ' +
@@ -1064,7 +1064,7 @@ function paintFootfall() {
         '<span id="billsSpin" class="spinner"></span> Save' +
       '</button>' +
       (ffState.dailySummary && ffState.dailySummary.bills_count
-        ? '<span style="font-size:12px;color:var(--ink-60)">Last saved: ' + esc(String(ffState.dailySummary.bills_count)) + ' bills</span>'
+        ? '<span style="font-size:12px;color:var(--ink-60)">Last saved: ' + escNT(String(ffState.dailySummary.bills_count)) + ' bills</span>'
         : '') +
     '</div>';
   }
@@ -1586,7 +1586,7 @@ function paintDashboard(){
   /* Header */
   h += '<div class="db-head"><div>' +
     '<h1 class="db-title serif">'+greet+' — here\'s what needs action</h1>' +
-    '<div class="db-sub">'+esc(D.company)+' · '+esc(PRESET_LABEL[DASH.preset])+' ('+periodTxt+') · compared with the previous '+D.period.days+' day'+(D.period.days>1?'s':'')+
+    '<div class="db-sub">'+escNT(D.company)+' · '+esc(PRESET_LABEL[DASH.preset])+' ('+periodTxt+') · compared with the previous '+D.period.days+' day'+(D.period.days>1?'s':'')+
     (isLive ? ' · <span class="db-live"><i></i>Live</span>' : '') + '</div></div>' +
     '<div class="db-controls">' +
       '<label class="db-ctl">Period <select onchange="dashSetPreset(this.value)">' +
@@ -1595,12 +1595,12 @@ function paintDashboard(){
       '<label class="db-ctl">From <input type="date" id="dbFrom" value="'+DASH.from+'" max="'+todayK+'" onchange="dashCustom()"/></label>' +
       '<label class="db-ctl">To <input type="date" id="dbTo" value="'+DASH.to+'" max="'+todayK+'" onchange="dashCustom()"/></label>' +
       '<label class="db-ctl">Section <select onchange="dashSectionSelect(this.value)"><option value="">All sections</option>' +
-        sectionOptions(D, SA).map(function(s){ return '<option value="'+esc(s)+'"'+(s===sec?' selected':'')+'>'+esc(s)+'</option>'; }).join("") +
+        sectionOptions(D, SA).map(function(s){ return '<option translate="no" class="notranslate" value="'+esc(s)+'"'+(s===sec?' selected':'')+'>'+esc(s)+'</option>'; }).join("") +
       '</select></label>' +
       '<button class="db-btn" onclick="loadDashData()" aria-label="Refresh">↻ Refresh</button>' +
     '</div></div>';
   h += '<div id="dbLoading" class="db-loading" style="display:none">Updating…</div>';
-  if(sec) h += '<div class="db-filter-chip">Diverts filtered to <b>'+esc(sec)+'</b> <button onclick="dashSection(\''+jsq(sec)+'\')" aria-label="Clear section filter">✕ Clear</button></div>';
+  if(sec) h += '<div class="db-filter-chip">Diverts filtered to <b>'+escNT(sec)+'</b> <button onclick="dashSection(\''+jsq(sec)+'\')" aria-label="Clear section filter">✕ Clear</button></div>';
 
   /* Action cards */
   var overdue = S.calls.filter(function(c){return c.due<0 && !c.badDate;}), dueToday = S.calls.filter(function(c){return c.due===0;});
@@ -1611,7 +1611,7 @@ function paintDashboard(){
   h += '<div class="db-act red"><div class="db-act-lbl">Aging 8+ days</div><div class="db-act-num serif">'+S.age.c+'</div>' +
        '<div class="db-act-txt">Open or sourcing diverts raised more than a week ago.</div></div>';
   h += '<div class="db-act amber"><div class="db-act-lbl">Biggest leak</div>' +
-       (leak ? '<div class="db-act-big">'+esc(leak.section)+'</div><div class="db-act-reason" title="'+esc(leak.reason)+'">'+esc(leak.reason)+'</div><div class="db-act-txt">'+leak.n+' diverts — '+pctOf(leak.n,rows.length)+'% of '+(sec?'this section\'s':'all')+' diverts.</div>'
+       (leak ? '<div class="db-act-big">'+escNT(leak.section)+'</div><div class="db-act-reason" title="'+esc(leak.reason)+'">'+escNT(leak.reason)+'</div><div class="db-act-txt">'+leak.n+' diverts — '+pctOf(leak.n,rows.length)+'% of '+(sec?'this section\'s':'all')+' diverts.</div>'
              : '<div class="db-act-big">None</div><div class="db-act-txt">No diverts in this period.</div>') + '</div>';
   h += '<div class="db-act"><div class="db-act-lbl">Negative feedback uncalled</div><div class="db-act-num serif">'+D.negative_uncalled+'</div>' +
        '<div class="db-act-txt">'+D.negative_feedback+' negative in this period; these have a mobile number and no call yet.</div></div>';
@@ -1637,12 +1637,12 @@ function paintDashboard(){
 
   /* Where & why */
   h += '<section class="db-card"><div class="db-card-head"><h2>Where and why we lose customers</h2>' +
-       '<span class="db-hint">'+(sec?'Reasons in '+esc(sec)+' · ':'Each bar = one section, split by reason · ')+'tap a section to filter</span></div>';
+       '<span class="db-hint">'+(sec?'Reasons in '+escNT(sec)+' · ':'Each bar = one section, split by reason · ')+'tap a section to filter</span></div>';
   if(SA.sectionList.length===0){
     h += '<div class="db-empty">✓ No diverts in this period</div>';
   } else {
     h += '<div class="db-legend">' + SA.reasonList.slice(0,5).map(function(r){
-      return '<span><i style="background:'+colorOf[r]+'"></i>'+esc(r)+'</span>'; }).join("") +
+      return '<span><i style="background:'+colorOf[r]+'"></i>'+escNT(r)+'</span>'; }).join("") +
       (SA.reasonList.length>5?'<span><i style="background:'+REASON_REST+'"></i>Other reasons</span>':'') + '</div>';
     if(!sec){
       var maxS = SA.sections[SA.sectionList[0]];
@@ -1651,7 +1651,7 @@ function paintDashboard(){
         var tot=SA.sections[s], m=SA.matrix[s];
         var parts=SA.reasonList.map(function(r){ return {r:r,n:m[r]||0}; }).filter(function(x){return x.n;});
         h += '<button class="db-stack-row" onclick="dashSection(\''+jsq(s)+'\')" aria-label="Filter to '+esc(s)+'">' +
-          '<span class="db-stack-name">'+esc(s)+'</span>' +
+          '<span class="db-stack-name">'+escNT(s)+'</span>' +
           '<span class="db-stack-bar" style="width:'+Math.max(4,Math.round(tot/maxS*100))+'%">' +
           parts.map(function(x){ return '<span title="'+esc(x.r)+': '+x.n+'" style="width:'+(x.n/tot*100)+'%;background:'+colorOf[x.r]+'"></span>'; }).join("") +
           '</span><b>'+tot+'</b></button>';
@@ -1672,11 +1672,11 @@ function paintDashboard(){
     SA.sectionList.forEach(function(s){ cols.forEach(function(r){ maxCell=Math.max(maxCell,(SA.matrix[s][r]||0)); }); });
     h += '<section class="db-card"><div class="db-card-head"><h2>Section × reason heat map</h2><span class="db-hint">Darker = more diverts · tap a row to filter</span></div>' +
       '<div class="db-scroll"><table class="db-hm"><thead><tr><th scope="col" class="l">Section</th>' +
-      cols.map(function(r){ return '<th scope="col">'+esc(r)+'</th>'; }).join("") + (hasRest?'<th scope="col">Other reasons</th>':'') + '<th scope="col">Total</th></tr></thead><tbody>';
+      cols.map(function(r){ return '<th scope="col">'+escNT(r)+'</th>'; }).join("") + (hasRest?'<th scope="col">Other reasons</th>':'') + '<th scope="col">Total</th></tr></thead><tbody>';
     SA.sectionList.forEach(function(s){
       var m=SA.matrix[s], rest=0;
       SA.reasonList.slice(NCOL).forEach(function(r){ rest+=m[r]||0; });
-      h += '<tr class="'+(s===sec?'sel':'')+'" onclick="dashSection(\''+jsq(s)+'\')"><th scope="row" class="l">'+esc(s)+'</th>' +
+      h += '<tr class="'+(s===sec?'sel':'')+'" onclick="dashSection(\''+jsq(s)+'\')"><th scope="row" class="l">'+escNT(s)+'</th>' +
         cols.map(function(r){ return heatCell(m[r]||0,maxCell); }).join("") +
         (hasRest? heatCell(rest,maxCell):'') + '<td class="tot">'+SA.sections[s]+'</td></tr>';
     });
@@ -1684,7 +1684,7 @@ function paintDashboard(){
   }
 
   /* Trend */
-  h += '<section class="db-card"><div class="db-card-head"><h2>Divert trend'+(sec?' — '+esc(sec):'')+'</h2><span class="db-hint">Bars: diverts per day · Line: divert rate % of footfall</span></div>' +
+  h += '<section class="db-card"><div class="db-card-head"><h2>Divert trend'+(sec?' — '+escNT(sec):'')+'</h2><span class="db-hint">Bars: diverts per day · Line: divert rate % of footfall</span></div>' +
        trendSvg(rows, D.footfall_daily) + '</section>';
 
   h += '</div><div class="db-side">';
@@ -1700,8 +1700,8 @@ function paintDashboard(){
       var cls = c.badDate?"check":c.due<0?"late":c.due===0?"today":"soon";
       var when = c.badDate ? 'check return date ('+dkToDMY(c.expected_day)+')' :
                  c.due<0 ? (-c.due)+' day'+(c.due<-1?'s':'')+' late' : c.due===0 ? 'today' : 'in '+c.due+' day'+(c.due>1?'s':'');
-      h += '<div class="db-call '+cls+'"><div><b>'+esc(c.cust_name||"Customer")+'</b> <span class="db-when">· '+when+'</span></div>' +
-        '<div class="db-call-meta">'+esc(c.section)+(c.product?' · '+esc(c.product):'')+(c.cust_mobile?' · <a href="tel:'+esc(c.cust_mobile)+'">'+esc(c.cust_mobile)+'</a>':'')+
+      h += '<div class="db-call '+cls+'"><div><b>'+escNT(c.cust_name||"Customer")+'</b> <span class="db-when">· '+when+'</span></div>' +
+        '<div class="db-call-meta">'+escNT(c.section)+(c.product?' · '+escNT(c.product):'')+(c.cust_mobile?' · <a href="tel:'+esc(c.cust_mobile)+'">'+escNT(c.cust_mobile)+'</a>':'')+
         (c.status==="available"?' · <b class="db-ok">Stock available</b>':'')+'</div></div>';
     });
     h += '</div>';
@@ -1731,7 +1731,7 @@ function paintDashboard(){
     staffRows.forEach(function(s){
       if(!s.is_system) rank++;
       h += '<tr><td class="'+(!s.is_system&&rank<=3?'top':'')+'">'+(s.is_system?'—':rank)+'</td>' +
-        '<th scope="row" class="'+(s.is_system?'muted':'')+'">'+esc(s.name)+'</th>' +
+        '<th scope="row" class="'+(s.is_system?'muted':'')+'">'+escNT(s.name)+'</th>' +
         '<td class="r b">'+s.count+'</td><td class="r">'+pctOf(s.with_mobile,s.count)+'%</td>' +
         '<td class="r">'+(s.csi!==null?s.csi+'%':'—')+'</td><td class="r">'+s.negative+'</td></tr>';
     });
@@ -1744,7 +1744,7 @@ function paintDashboard(){
   h += '</section>';
 
   /* Divert health */
-  h += '<section class="db-card"><div class="db-card-head"><h2>Divert health'+(sec?' — '+esc(sec):'')+'</h2></div><div class="db-health">' +
+  h += '<section class="db-card"><div class="db-card-head"><h2>Divert health'+(sec?' — '+escNT(sec):'')+'</h2></div><div class="db-health">' +
     healthBox("Avg days to close", S.avgClose!==null?S.avgClose:"—", "") +
     healthBox("Fulfilled of resolved", S.fulfilledPct!==null?S.fulfilledPct+"%":"—", "") +
     healthBox("Open 0–3 / 4–7 days", S.age.a+" / "+S.age.b, "") +
@@ -1799,7 +1799,7 @@ function paretoHtml(S, colorOf, total){
   S.reasonList.forEach(function(r){
     var n=S.reasons[r], before=cum; cum+=n;
     if(!lineDone && before/total>=0.8){ out+='<div class="db-80"><span></span>80% line — vital few above</div>'; lineDone=true; }
-    out += '<div class="db-prow"><span>'+esc(r)+'</span><div class="db-ptrack"><div style="width:'+Math.round(n/max*100)+'%;background:'+(colorOf[r]||REASON_REST)+'"></div></div>' +
+    out += '<div class="db-prow"><span>'+escNT(r)+'</span><div class="db-ptrack"><div style="width:'+Math.round(n/max*100)+'%;background:'+(colorOf[r]||REASON_REST)+'"></div></div>' +
       '<b>'+n+'</b><span class="db-pcum">'+pctOf(cum,total)+'%</span></div>';
   });
   return out+'</div>';
@@ -1809,15 +1809,15 @@ function insightBoxes(S, SA, sec, total){
   // Pareto sentence
   var cum=0, cnt=0;
   for(var i=0;i<S.reasonList.length;i++){ cum+=S.reasons[S.reasonList[i]]; cnt++; if(cum/total>=0.8) break; }
-  if(total) out += '<div class="db-ins red"><b>'+cnt+' reason'+(cnt>1?'s':'')+'</b> explain '+pctOf(cum,total)+'% of '+(sec?esc(sec)+' ':'')+'diverts: '+
+  if(total) out += '<div class="db-ins red"><b>'+cnt+' reason'+(cnt>1?'s':'')+'</b> explain '+pctOf(cum,total)+'% of '+(sec?escNT(sec)+' ':'')+'diverts: '+
     S.reasonList.slice(0,Math.min(cnt,3)).map(esc).join(", ")+(cnt>3?' and '+(cnt-3)+' more':'')+'. Fix these first.</div>';
   if(!sec && SA.sectionList.length){
     var top=SA.sectionList[0], m=SA.matrix[top];
     var tr=Object.keys(m).sort(function(a,b){return m[b]-m[a];})[0];
-    out += '<div class="db-ins amber"><b>'+esc(top)+'</b> loses the most customers ('+SA.sections[top]+'). Top reason there: '+esc(tr)+' ('+m[tr]+').</div>';
+    out += '<div class="db-ins amber"><b>'+escNT(top)+'</b> loses the most customers ('+SA.sections[top]+'). Top reason there: '+escNT(tr)+' ('+m[tr]+').</div>';
   } else if(sec && S.reasonList.length){
     var others = SA.sectionList.length;
-    out += '<div class="db-ins amber"><b>'+esc(sec)+'</b> is '+pctOf(total, SA.reasonList.reduce(function(s,r){return s+SA.reasons[r];},0))+'% of store diverts (rank '+(SA.sectionList.indexOf(sec)+1)+' of '+others+').</div>';
+    out += '<div class="db-ins amber"><b>'+escNT(sec)+'</b> is '+pctOf(total, SA.reasonList.reduce(function(s,r){return s+SA.reasons[r];},0))+'% of store diverts (rank '+(SA.sectionList.indexOf(sec)+1)+' of '+others+').</div>';
   }
   return out+'</div>';
 }

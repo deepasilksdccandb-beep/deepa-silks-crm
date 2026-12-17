@@ -374,11 +374,11 @@ function renderUsers(){
     USERS.forEach(function(u){
       var isActive = String(u.is_active).toUpperCase()==="TRUE";
       html += '<tr>' +
-        '<td><strong>'+esc(u.name)+'</strong></td>' +
-        '<td class="td-muted">'+esc(u.email)+'</td>' +
+        '<td><strong>'+escNT(u.name)+'</strong></td>' +
+        '<td class="td-muted">'+escNT(u.email)+'</td>' +
         '<td><span class="role-badge role-'+u.role+'">'+roleLabel(u.role)+'</span></td>' +
         '<td class="td-muted" style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+
-          esc(u.sections_assigned||"All")+'</td>' +
+          escNT(u.sections_assigned||"All")+'</td>' +
         '<td><span class="'+(isActive?"badge-active":"badge-inactive")+'">'+
           (isActive?"Active":"Inactive")+'</span></td>';
 
@@ -412,7 +412,7 @@ function openUserModal(userId){
   var sectOptions = '<option value="ALL">All Sections</option>';
   SECTIONS.forEach(function(s){
     var sel = u && u.sections_assigned && u.sections_assigned.indexOf(s.section_id)!==-1 ? " selected" : "";
-    sectOptions += '<option value="'+esc(s.section_id)+'"'+sel+'>'+esc(s.section_name)+'</option>';
+    sectOptions += '<option translate="no" class="notranslate" value="'+esc(s.section_id)+'"'+sel+'>'+esc(s.section_name)+'</option>';
   });
 
   var html =
@@ -420,7 +420,7 @@ function openUserModal(userId){
     '<div class="modal">' +
       '<div class="modal-header">' +
         '<div><h3>'+(isEdit?"Edit User":"New User")+'</h3>' +
-        '<p>'+(isEdit?esc(u.email):"Create a new CRM user")+'</p></div>' +
+        '<p>'+(isEdit?escNT(u.email):"Create a new CRM user")+'</p></div>' +
         '<button class="modal-close" onclick="closeModal(\'userModal\')">×</button>' +
       '</div>' +
       '<div class="modal-body">' +
@@ -567,11 +567,11 @@ function renderSections(){
     SECTIONS.forEach(function(s){
       var isActive = String(s.is_active).toUpperCase()==="TRUE";
       html += '<tr>' +
-        '<td><strong>'+esc(s.section_name)+'</strong></td>' +
+        '<td><strong>'+escNT(s.section_name)+'</strong></td>' +
         '<td><span class="badge-'+s.type+'">'+
           (s.type==="sales"?"Sales":"Non-Sales")+'</span></td>' +
-        '<td class="td-muted">'+esc(s.manager_name||"—")+'</td>' +
-        '<td class="td-muted">'+esc(s.manager_email||"—")+'</td>' +
+        '<td class="td-muted">'+escNT(s.manager_name||"—")+'</td>' +
+        '<td class="td-muted">'+escNT(s.manager_email||"—")+'</td>' +
         '<td><span class="'+(isActive?"badge-active":"badge-inactive")+'">'+
           (isActive?"Active":"Inactive")+'</span></td>';
 
@@ -599,7 +599,7 @@ function openSectionModal(sectId){
     '<div class="modal">' +
       '<div class="modal-header">' +
         '<div><h3>'+(isEdit?"Edit Section":"New Section")+'</h3>' +
-        '<p>'+(isEdit?esc(s.section_name):"Add a new department or section")+'</p></div>' +
+        '<p>'+(isEdit?escNT(s.section_name):"Add a new department or section")+'</p></div>' +
         '<button class="modal-close" onclick="closeModal(\'sectModal\')">×</button>' +
       '</div>' +
       '<div class="modal-body">' +
@@ -699,8 +699,8 @@ function renderReasons(){
 
     REASONS.forEach(function(r){
       html += '<tr>' +
-        '<td class="td-muted" style="font-size:11px">'+esc(r.reason_id)+'</td>' +
-        '<td>'+esc(r.reason_text)+'</td>' +
+        '<td class="td-muted" style="font-size:11px">'+escNT(r.reason_id)+'</td>' +
+        '<td>'+escNT(r.reason_text)+'</td>' +
         '<td><div class="td-actions">' +
           '<button class="btn btn-ghost btn-sm" onclick="openReasonModal(\''+esc(r.reason_id)+'\')">Edit</button>' +
           '<button class="btn btn-danger btn-sm" onclick="deleteReason(\''+esc(r.reason_id)+'\')">Delete</button>' +
@@ -811,10 +811,10 @@ function renderQuestions(){
     QUESTIONS.forEach(function(q){
       var mandatory = String(q.is_mandatory).toUpperCase()==="TRUE";
       html += '<tr>' +
-        '<td class="td-muted" style="font-size:11px">'+esc(q.q_id)+'</td>' +
-        '<td style="max-width:220px"><strong>'+esc(q.q_text)+'</strong></td>' +
+        '<td class="td-muted" style="font-size:11px">'+escNT(q.q_id)+'</td>' +
+        '<td style="max-width:220px"><strong>'+escNT(q.q_text)+'</strong></td>' +
         '<td class="td-muted" style="max-width:200px;font-size:12px">'+
-          esc((q.options||[]).join(", "))+'</td>' +
+          escNT((q.options||[]).join(", "))+'</td>' +
         '<td><span class="'+(mandatory?"badge-active":"badge-inactive")+'">'+
           (mandatory?"Yes":"No")+'</span></td>' +
         '<td><div class="td-actions">' +

@@ -456,12 +456,12 @@ function renderDivertCard(d){
     '<div class="divert-card-header" onclick="toggleCard(\''+esc(d.divert_id)+'\')">' +
       '<div class="divert-main">' +
         
-        '<div class="divert-product">'+esc(d.product_wanted)+'</div>' +
+        '<div class="divert-product">'+escNT(d.product_wanted)+'</div>' +
         '<div class="divert-meta">' +
-          '<span>📦 '+esc(d.section_name)+'</span>' +
-          '<span>📅 '+esc(fmtDate(d.date, true))+'</span>' +
-          (d.cust_name ? '<span>👤 '+esc(d.cust_name)+'</span>' : '') +
-          (d.cust_mobile ? '<span>📞 '+esc(d.cust_mobile)+'</span>' : '') +
+          '<span>📦 '+escNT(d.section_name)+'</span>' +
+          '<span>📅 '+escNT(fmtDate(d.date, true))+'</span>' +
+          (d.cust_name ? '<span>👤 '+escNT(d.cust_name)+'</span>' : '') +
+          (d.cust_mobile ? '<span>📞 '+escNT(d.cust_mobile)+'</span>' : '') +
           cbBadge +
         '</div>' +
       '</div>' +
@@ -502,7 +502,7 @@ function renderDivertBody(d){
     html += '<div style="background:var(--navy-l);border-radius:var(--radius-sm);' +
       'padding:10px 14px;margin-bottom:12px;font-size:13px">' +
       '<span style="font-weight:500;color:var(--navy)">PM Action: </span>' +
-      esc(d.pm_action) + '</div>';
+      escNT(d.pm_action) + '</div>';
   }
 
   /* Admin remark */
@@ -510,7 +510,7 @@ function renderDivertBody(d){
     html += '<div style="background:var(--gold-l);border-radius:var(--radius-sm);' +
       'padding:10px 14px;margin-bottom:12px;font-size:13px">' +
       '<span style="font-weight:500;color:var(--gold-d)">Admin Remark: </span>' +
-      esc(d.admin_remark) + '</div>';
+      escNT(d.admin_remark) + '</div>';
   }
 
   /* Timeline */
@@ -521,8 +521,8 @@ function renderDivertBody(d){
     d.updates.forEach(function(u){
       html += '<div class="tl-item"><div class="tl-dot"></div>' +
         '<div class="tl-text">' +
-        '<strong>'+esc(u.updated_by)+'</strong> ('+esc(u.role)+') — '+esc(u.note) +
-        (u.new_status ? ' → <strong>'+esc(u.new_status)+'</strong>' : '') +
+        '<strong>'+escNT(u.updated_by)+'</strong> ('+escNT(u.role)+') — '+escNT(u.note) +
+        (u.new_status ? ' → <strong>'+escNT(u.new_status)+'</strong>' : '') +
         '<br><span style="color:var(--ink-30)">'+
         fmtDate(u.timestamp)+'</span>' +
         '</div></div>';
@@ -591,7 +591,7 @@ function renderDivertBody(d){
 function detailItem(label, val){
   return '<div class="detail-item">' +
     '<div class="detail-label">'+esc(label)+'</div>' +
-    '<div class="detail-val">'+esc(String(val))+'</div>' +
+    '<div class="detail-val">'+escNT(String(val))+'</div>' +
   '</div>';
 }
 
@@ -662,7 +662,7 @@ function renderNewForm(){
 
   var sectOptions = '<option value="">— Select Section —</option>';
   SECTIONS.forEach(function(s){
-    sectOptions += '<option value="'+esc(s.section_id)+'">'+esc(s.section_name)+
+    sectOptions += '<option translate="no" class="notranslate" value="'+esc(s.section_id)+'">'+esc(s.section_name)+
       ' ('+esc(s.type)+')</option>';
   });
   sectOptions += '<option value="OTHER">Others (type below)</option>';
@@ -671,7 +671,7 @@ function renderNewForm(){
   REASONS.forEach(function(r){
     // "Others" is added once at the end, with its own text box
     if(/^others?$/i.test(String(r.reason_text||"").trim())) return;
-    reasonOptions += '<option value="'+esc(r.reason_text)+'">'+esc(r.reason_text)+'</option>';
+    reasonOptions += '<option translate="no" class="notranslate" value="'+esc(r.reason_text)+'">'+esc(r.reason_text)+'</option>';
   });
   reasonOptions += '<option value="__OTHER__">Others (type below)</option>';
 
@@ -893,7 +893,7 @@ function sectionGroup(d){
 
 function renderExportPanel(){
   var opts = '<option value="">All sections (one sheet / page each)</option>';
-  exportSections().forEach(function(n){ opts += '<option value="'+esc(n)+'">'+esc(n)+'</option>'; });
+  exportSections().forEach(function(n){ opts += '<option translate="no" class="notranslate" value="'+esc(n)+'">'+esc(n)+'</option>'; });
   return '<div class="export-panel" id="exportPanel" style="'+(EXPORT_OPEN?'':'display:none')+'">' +
     '<div class="export-title">Download Divert Register</div>' +
     '<div class="export-grid">' +
@@ -1069,15 +1069,15 @@ function buildPdfHtml(f){
       " · Closed "+c.closed+" · Cannot fulfill "+c.cannot_fulfill; }
   function band(title, sub){
     return '<div class="band"><div><div class="brand">Deepa Silks — Divert Register</div>' +
-      '<div class="meta">'+esc(exportLabel(f))+'</div></div><div class="meta">Generated '+gen+'</div></div>' +
-      '<h2>'+esc(title)+'</h2><div class="sub">'+esc(sub)+'</div>';
+      '<div class="meta">'+escNT(exportLabel(f))+'</div></div><div class="meta">Generated '+gen+'</div></div>' +
+      '<h2>'+escNT(title)+'</h2><div class="sub">'+escNT(sub)+'</div>';
   }
   var body = '';
   if(groups.length>1){
     body += '<section>' + band("Summary by section", counts(f.rows)) +
       '<table class="sum"><thead><tr><th>Section</th><th>Total</th><th>Open</th><th>Sourcing</th><th>Available</th><th>Closed</th><th>Cannot Fulfill</th></tr></thead><tbody>' +
       groups.map(function(g){ var c=countStatus(g.rows);
-        return '<tr><td>'+esc(g.name)+'</td><td>'+c.total+'</td><td>'+c.open+'</td><td>'+c.sourcing+'</td><td>'+c.available+'</td><td>'+c.closed+'</td><td>'+c.cannot_fulfill+'</td></tr>'; }).join("") +
+        return '<tr><td>'+escNT(g.name)+'</td><td>'+c.total+'</td><td>'+c.open+'</td><td>'+c.sourcing+'</td><td>'+c.available+'</td><td>'+c.closed+'</td><td>'+c.cannot_fulfill+'</td></tr>'; }).join("") +
       '</tbody><tfoot><tr><td>Total</td><td>'+t.total+'</td><td>'+t.open+'</td><td>'+t.sourcing+'</td><td>'+t.available+'</td><td>'+t.closed+'</td><td>'+t.cannot_fulfill+'</td></tr></tfoot></table></section>';
   }
   groups.forEach(function(g){
@@ -1087,10 +1087,10 @@ function buildPdfHtml(f){
       '<th style="width:9%">Customer</th><th style="width:8%">Mobile</th><th style="width:7%">Status</th><th style="width:10%">PM Action</th></tr></thead><tbody>' +
       g.rows.map(function(d){
         var back = d.coming_back==="Yes" ? "Yes"+(d.expected_date?" ("+cellVal(d,"expected_date")+")":"") : "No";
-        return '<tr><td>'+esc(cellVal(d,"date"))+'</td><td>'+esc(cellVal(d,"product_wanted"))+'</td><td>'+esc(cellVal(d,"qty"))+'</td>' +
-          '<td>'+esc(cellVal(d,"price_range"))+'</td><td>'+esc(cellVal(d,"reason_code"))+'</td><td>'+esc(cellVal(d,"detailed_remarks"))+'</td>' +
-          '<td>'+esc(back)+'</td><td>'+esc(cellVal(d,"cust_name"))+'</td><td>'+esc(cellVal(d,"cust_mobile"))+'</td>' +
-          '<td class="st st-'+esc(d.status)+'">'+esc(cellVal(d,"status"))+'</td><td>'+esc(cellVal(d,"pm_action"))+'</td></tr>';
+        return '<tr><td>'+escNT(cellVal(d,"date"))+'</td><td>'+escNT(cellVal(d,"product_wanted"))+'</td><td>'+escNT(cellVal(d,"qty"))+'</td>' +
+          '<td>'+escNT(cellVal(d,"price_range"))+'</td><td>'+escNT(cellVal(d,"reason_code"))+'</td><td>'+escNT(cellVal(d,"detailed_remarks"))+'</td>' +
+          '<td>'+escNT(back)+'</td><td>'+escNT(cellVal(d,"cust_name"))+'</td><td>'+escNT(cellVal(d,"cust_mobile"))+'</td>' +
+          '<td class="st st-'+esc(d.status)+'">'+escNT(cellVal(d,"status"))+'</td><td>'+escNT(cellVal(d,"pm_action"))+'</td></tr>';
       }).join("") + '</tbody></table></section>';
   });
   return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>' +

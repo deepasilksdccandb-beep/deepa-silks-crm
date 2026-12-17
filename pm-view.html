@@ -200,7 +200,7 @@ input,select,textarea{font-family:inherit;outline:0}
     <img src="logo.png" alt="Deepa Silks"/>
   </div>
   <div class="top-info">
-    <div class="top-name" id="pmName">Purchase Manager</div>
+    <div class="top-name notranslate" id="pmName" translate="no">Purchase Manager</div>
     <div class="top-role" id="pmSection">Loading sections…</div>
   </div>
   <div class="top-right">
@@ -549,10 +549,10 @@ function renderCard(d){
   /* Header */
   html += '<div class="div-card-header">' +
     '<div style="flex:1;min-width:0">' +
-      '<div class="div-product">'+esc(d.product_wanted)+'</div>' +
-      '<div class="div-section">'+esc(d.section_name)+'</div>' +
+      '<div class="div-product">'+escNT(d.product_wanted)+'</div>' +
+      '<div class="div-section">'+escNT(d.section_name)+'</div>' +
       '<div class="div-meta">' +
-        '<span class="div-meta-item">📅 '+esc(fmtDate(d.date,true))+'</span>' +
+        '<span class="div-meta-item">📅 '+escNT(fmtDate(d.date,true))+'</span>' +
         (agingTxt?'<span class="div-meta-item '+agingCls+'">⏱ '+agingTxt+'</span>':'') +
         (d.coming_back==="Yes"?'<span class="cb-chip">↩ Coming Back</span>':'') +
       '</div>' +
@@ -564,8 +564,8 @@ function renderCard(d){
   if(d.cust_name || d.cust_mobile){
     html += '<div class="cust-strip">' +
       '<div>' +
-        (d.cust_name?'<div class="cust-name">'+esc(d.cust_name)+'</div>':'') +
-        (d.cust_mobile?'<div class="cust-phone">📞 '+esc(d.cust_mobile)+'</div>':'') +
+        (d.cust_name?'<div class="cust-name">'+escNT(d.cust_name)+'</div>':'') +
+        (d.cust_mobile?'<div class="cust-phone">📞 '+escNT(d.cust_mobile)+'</div>':'') +
       '</div>' +
       (d.cust_mobile?
         '<a href="tel:'+esc(d.cust_mobile)+'" class="call-btn">📞 Call</a>' : '') +
@@ -592,7 +592,7 @@ function renderCard(d){
     /* Remarks if any */
     if(d.detailed_remarks){
       html += '<div style="padding:0 16px 10px;font-size:12px;color:var(--ink-60)">'+
-        '<strong>Note:</strong> '+esc(d.detailed_remarks)+'</div>';
+        '<strong>Note:</strong> '+escNT(d.detailed_remarks)+'</div>';
     }
 
     /* Action panel */
@@ -631,7 +631,7 @@ function renderCard(d){
 function detailItem(lbl, val){
   return '<div class="detail-item">' +
     '<div class="detail-lbl">'+esc(lbl)+'</div>' +
-    '<div class="detail-val">'+esc(String(val))+'</div>' +
+    '<div class="detail-val">'+escNT(String(val))+'</div>' +
   '</div>';
 }
 
