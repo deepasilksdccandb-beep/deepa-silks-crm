@@ -456,6 +456,21 @@ input,select,textarea{font-family:inherit;outline:0}
 .db-statuslegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--ink-60);margin-top:6px}
 .db-ctl-sm select,.db-ctl-sm input{min-height:34px;padding:6px 8px;font-size:12px}
 .db-staff-range{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 10px}
+.db-voices{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.db-vh{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.db-vh.good{color:var(--green)}.db-vh.bad{color:#A32E22}
+.db-voice{background:var(--surface);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.db-voices>div:first-child .db-voice{background:#EEF7EE}
+.db-voices>div:last-child .db-voice{background:var(--crimson-l)}
+.db-vtext{font-size:13px;line-height:1.5;color:var(--ink)}
+.db-vmeta{font-size:11px;color:var(--ink-60);margin-top:4px}
+.db-peak{display:flex;align-items:stretch;gap:4px;height:150px;padding-top:4px}
+.db-pk{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;font-size:10px}
+.db-pk b{font-size:10px;color:var(--ink-60);font-weight:600;margin-bottom:3px}
+.db-pk span{width:100%;max-width:26px;background:#E4A3AD;border-radius:4px 4px 0 0}
+.db-pk.on span{background:var(--navy)}.db-pk.on b{color:var(--navy)}
+.db-pk i{font-style:normal;color:var(--ink-60);margin-top:4px;white-space:nowrap}
+.db-arow{grid-template-columns:minmax(80px,120px) 1fr 32px 38px}
 .db-der-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .db-note{font-size:11px;color:var(--ink-60);text-align:center}
 @media(max-width:1180px){.db-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -1687,6 +1702,19 @@ function paintDashboard(){
   h += '<section class="db-card"><div class="db-card-head"><h2>Divert trend'+(sec?' — '+escNT(sec):'')+'</h2><span class="db-hint">Bars: diverts per day · Line: divert rate % of footfall</span></div>' +
        trendSvg(rows, D.footfall_daily) + '</section>';
 
+  /* Customer comments */
+  var V = D.voices || {praise:[],concerns:[],total:0};
+  h += '<section class="db-card"><div class="db-card-head"><h2>What customers said</h2><span class="db-hint">'+V.total+' written comments · store level</span></div>';
+  if(!V.praise.length && !V.concerns.length) h += '<div class="db-empty">No written comments in this period</div>';
+  else {
+    h += '<div class="db-voices"><div><div class="db-vh good">Praise</div>' +
+      (V.praise.length ? V.praise.map(voiceHtml).join("") : '<div class="db-empty">None yet</div>') +
+      '</div><div><div class="db-vh bad">Concerns</div>' +
+      (V.concerns.length ? V.concerns.map(voiceHtml).join("") : '<div class="db-empty">No concerns written</div>') +
+      '</div></div>';
+  }
+  h += '</section>';
+
   h += '</div><div class="db-side">';
 
   /* Call list */
@@ -1757,15 +1785,46 @@ function paintDashboard(){
     '<div class="db-statuslegend"><span>Closed '+st.closed+'</span><span>Available '+st.available+'</span><span>Sourcing '+st.sourcing+'</span><span>Open '+st.open+'</span><span>Cannot fulfill '+st.cannot_fulfill+'</span></div>';
   h += '</section>';
 
+  /* Peak hours */
+  var PH = D.peak_hours || [];
+  h += '<section class="db-card"><div class="db-card-head"><h2>Peak footfall hours</h2><span class="db-hint">Avg visitors per hour</span></div>';
+  if(!PH.length) h += '<div class="db-empty">No footfall entered in this period</div>';
+  else {
+    var phMax = Math.max.apply(null, PH.map(function(x){return x.avg;}).concat([1]));
+    var top3 = PH.slice().sort(function(a,b){return b.avg-a.avg;}).slice(0,3).map(function(x){return x.hour;});
+    h += '<div class="db-peak" role="img" aria-label="Average visitors per hour">' + PH.map(function(x){
+      var on = top3.indexOf(x.hour)!==-1;
+      return '<div class="db-pk'+(on?' on':'')+'" title="'+fmtRange(x.hour)+': avg '+x.avg+' ('+x.days+' days)"><b>'+Math.round(x.avg)+'</b>' +
+        '<span style="height:'+Math.max(3,Math.round(x.avg/phMax*100))+'%"></span><i>'+hourShort(x.hour)+'</i></div>'; }).join("") + '</div>';
+    var best = PH.filter(function(x){return x.hour===top3[0];})[0];
+    h += '<div class="db-foot">Busiest: <b>'+fmtRange(best.hour)+'</b> (avg '+best.avg+'). Top 3 hours in red — plan staff and floor cover for these.</div>';
+  }
+  h += '</section>';
+
+  /* Where customers come from */
+  var AR = D.areas || {total:0,top:[],other:0,places:0};
+  h += '<section class="db-card"><div class="db-card-head"><h2>Where customers come from</h2><span class="db-hint">'+AR.total+' QR responses · '+AR.places+' places</span></div>';
+  if(!AR.total) h += '<div class="db-empty">No places typed on the QR form in this period</div>';
+  else {
+    var arMax = AR.top.length ? AR.top[0].count : 1;
+    h += '<div class="db-pareto">' + AR.top.map(function(a){
+      return '<div class="db-prow db-arow"><span>'+escNT(a.name)+'</span><div class="db-ptrack"><div style="width:'+Math.round(a.count/arMax*100)+'%;background:var(--navy)"></div></div>' +
+        '<b>'+a.count+'</b><span class="db-pcum">'+pctOf(a.count,AR.total)+'%</span></div>'; }).join("") + '</div>';
+    if(AR.other) h += '<div class="db-foot">+ '+AR.other+' from '+(AR.places-AR.top.length)+' other places</div>';
+    h += '<div class="db-foot">From the place customers type on the QR feedback form.</div>';
+  }
+  h += '</section>';
+
+  h += '</div></div>'; // side, cols
   /* Day End Report */
   if(canDER){
-    h += '<section class="db-card db-der"><div class="db-card-head"><h2>Day End Report</h2></div>' +
+    h += '<section class="db-card db-der" style="margin-top:0"><div class="db-card-head"><h2>Day End Report</h2></div>' +
       '<div class="db-der-row"><label class="db-ctl">Date <input type="date" id="derDate" value="'+dashDateKey()+'" onchange="dashDate=formatDatePick(this.value)"/></label>' +
       '<button id="derBtn" class="db-btn solid" onclick="sendDERInline()">📧 Send DER Email</button></div>' +
       '<div id="derAlert" style="font-size:12px;display:none;padding:8px 12px;border-radius:8px;margin-top:10px"></div></section>';
   }
 
-  h += '</div></div>'; // side, cols
+
   h += '<div class="db-note">Section filter applies to the divert panels. KPIs, staff feedback and the uncalled count are always for the whole store.</div>';
   h += '</div>';
   document.getElementById("content").innerHTML = h;
@@ -1788,6 +1847,11 @@ function biggestLeak(S){
 function pctOf(a,b){ return b ? Math.round(a/b*100) : 0; }
 function jsq(s){ return String(s).replace(/&/g,"&amp;").replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
 function kpiCell(l,v,d,cls){ return '<div class="db-kpi '+(cls||'')+'"><div class="db-kpi-l">'+l+'</div><div class="db-kpi-v">'+v+'</div><div class="db-kpi-d">'+(d||'&nbsp;')+'</div></div>'; }
+function hourShort(h){ var x=h%12||12; return x+(h>=12?"p":"a"); }
+function voiceHtml(v){
+  return '<div class="db-voice"><div class="db-vtext">'+escNT(v.text)+'</div>' +
+    '<div class="db-vmeta">'+(v.area?escNT(v.area)+' · ':'')+(v.day?dkLabel(v.day):'')+(v.by?' · '+escNT(v.by):'')+'</div></div>';
+}
 function healthBox(l,v,cls){ return '<div class="db-hbox '+cls+'"><div>'+l+'</div><b>'+v+'</b></div>'; }
 function heatCell(n,max){
   if(!n) return '<td class="h0">0</td>';

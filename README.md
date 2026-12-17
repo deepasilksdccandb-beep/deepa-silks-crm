@@ -64,3 +64,5 @@ Also: conversion is calculated only on days that have both footfall and bills; t
 only accepts an expected return date between today and one year ahead.
 - Staff-wise feedback card has its own **Dates** picker (Same as dashboard, Today … Custom range). The choice is remembered on that browser. Feedback from the QR page shows as "Customer (QR)" because that page has no staff login.
 - **Language button:** only the app's own labels are translated. Data from the Google Sheet (sections, reasons, products, customer and staff names, remarks, feedback questions and answers) always shows exactly as typed in the sheet, via `escNT()` in `config.js`.
+- Section names always come from the **Sections** sheet (matched by section_id), so diverts saved while the screen was translated still show the sheet name.
+- Dashboard cards added: **What customers said** (best praise / main concerns from Your Voice, split by the customer's ratings), **Peak footfall hours** (average visitors per hour slot, top 3 highlighted), **Where customers come from** (place typed on the QR feedback form). Day End Report moved to the bottom.

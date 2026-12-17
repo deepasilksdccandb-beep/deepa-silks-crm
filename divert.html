@@ -788,7 +788,9 @@ function createDivert(){
   var reason = gv("f_reason");
 
   if(!sectId) { showAlert(alert,"Please select a section."); return; }
-  var sectName = sectEl.options[sectEl.selectedIndex].text.split(" (")[0];
+  // Name exactly as in the Sections sheet (never the on-screen/translated text)
+  var sectObj  = SECTIONS.filter(function(x){ return String(x.section_id)===String(sectId); })[0];
+  var sectName = sectObj ? sectObj.section_name : sectEl.options[sectEl.selectedIndex].text.split(" (")[0];
   if(sectId==="OTHER"){
     var so = gv("f_section_other");
     if(!so){ showAlert(alert,"Please type the section name for Others."); return; }
