@@ -243,53 +243,46 @@ html,body{min-height:100vh;background:var(--ivory);color:var(--ink)}
   animation:spin .7s linear infinite;margin:0 auto 16px}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* ── Print ── */
+/* ── Print: keep report sections flowing to save paper ── */
 @media print{
+  @page{margin:12mm}
   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-  .report-controls{display:none!important}
-  #pwScreen,#dateScreen{display:none!important}
-
-  /* Each section starts on a new PDF page */
-  .page{
-    box-shadow:none!important;
-    border:1px solid #D9D2D2!important;
-    margin:0!important;
-    page-break-before:always!important;
-    break-before:always!important;
-    page-break-inside:auto!important;
-    break-inside:auto!important;
-  }
-
-  /* Cover page — always starts fresh, next page also fresh */
-  .cover-page{
-    page-break-before:always!important;
-    break-before:always!important;
-    page-break-after:always!important;
-    break-after:always!important;
-    background:#B5122A!important;
-    margin:0!important;
-  }
-
-  /* First page — no top break needed */
-  .cover-page:first-child{
-    page-break-before:avoid!important;
-    break-before:avoid!important;
-  }
-
   body{background:#ffffff!important;padding:0!important}
-  #report{padding:0!important}
-  .stat-grid{grid-template-columns:repeat(4,1fr)!important}
-  .stat-grid-3{grid-template-columns:repeat(3,1fr)!important}
-  .impact-grid{grid-template-columns:repeat(3,1fr)!important}
-  .page-header-title{color:rgba(255,255,255,.8)!important}
-  .page-header-name{color:#ffffff!important}
+  #report{padding:0!important;max-width:none!important}
+  .report-controls,#pwScreen,#dateScreen{display:none!important}
 
-  /* Content inside page can flow naturally across PDF pages */
-  .page-body{page-break-inside:auto!important;break-inside:auto!important}
-  .voice-quote,.concern-quote{page-break-inside:avoid!important;break-inside:avoid!important}
-  .stat-card{page-break-inside:avoid!important;break-inside:avoid!important}
-  .health-row{page-break-inside:avoid!important;break-inside:avoid!important}
+  .cover-page{
+    padding:14px 18px!important;margin:0 0 10px!important;
+    box-shadow:none!important;border-radius:6px!important;
+    page-break-before:auto!important;break-before:auto!important;
+    page-break-after:auto!important;break-after:auto!important;
+    page-break-inside:avoid!important;break-inside:avoid!important;
+  }
+  .cover-logos{margin-bottom:6px!important}
+  .cover-logo{width:36px!important;height:36px!important}
+  .cover-title{font-size:21px!important;margin-bottom:3px!important}
+  .cover-sub,.cover-period{font-size:13px!important;margin-bottom:4px!important}
+  .cover-meta{font-size:11px!important}
+
+  .page{
+    box-shadow:none!important;border:1px solid #D9D2D2!important;
+    border-radius:6px!important;margin:0 0 10px!important;overflow:visible!important;
+    page-break-before:auto!important;break-before:auto!important;
+    page-break-after:auto!important;break-after:auto!important;
+    page-break-inside:auto!important;break-inside:auto!important;
+  }
+  .page-header{padding:8px 14px!important;page-break-after:avoid!important;break-after:avoid!important}
+  .page-header-title{display:none!important}
+  .page-header-name{font-size:16px!important;color:#ffffff!important}
+  .page-body{padding:12px 14px!important;page-break-inside:auto!important;break-inside:auto!important}
+  .section-title{page-break-after:avoid!important;break-after:avoid!important}
+  .stat-grid{grid-template-columns:repeat(4,1fr)!important}
+  .stat-grid-3,.impact-grid{grid-template-columns:repeat(3,1fr)!important}
+  .voice-quote,.concern-quote,.stat-card,.health-row,.win-item,.q-row,.funnel-row,.target-row,.theme-pill,tr{
+    page-break-inside:avoid!important;break-inside:avoid!important;
+  }
 }
+
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@500;600;700&display=swap" rel="stylesheet"/>
 </head>
@@ -906,7 +899,7 @@ function renderReport(){
 function page(title, num, body){
   return '<div class="page">' +
     '<div class="page-header">' +
-      '<div class="page-header-title">Page '+num+'</div>' +
+      '<div class="page-header-title">Section '+num+'</div>' +
       '<div class="page-header-name">'+esc(title)+'</div>' +
     '</div>' +
     '<div class="page-body">'+body+'</div>' +
