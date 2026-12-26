@@ -276,7 +276,7 @@ input,select,textarea{font-family:inherit;outline:0}
 <body>
 
 <div class="back-bar">
-  <button class="back-btn" onclick="goBack()">← Back</button>
+  <button class="back-btn" id="feedbackBackBtn" onclick="goBack()">← Back</button>
   <img src="logo.png"
     style="height:32px;width:32px;object-fit:contain;border-radius:6px;background:#fff;padding:2px;flex-shrink:0"/>
   <div class="bar-title" id="pageTitle">Feedback List</div>
@@ -787,6 +787,9 @@ function boot(){
 
   // Telecaller → default to call queue tab
   if(SESSION.user.role === "telecaller") {
+    var backBtn = document.getElementById("feedbackBackBtn");
+    backBtn.textContent = "Sign Out";
+    backBtn.onclick = signOutTelecaller;
     switchTab("callqueue");
     return;
   }
@@ -816,6 +819,13 @@ function boot(){
 }
 
 function goBack(){ window.location.href="app.html"; }
+function signOutTelecaller(){
+  api({action:"logout"}).finally(function(){
+    sessionStorage.removeItem("crm_token");
+    sessionStorage.removeItem("crm_user");
+    window.location.href="index.html";
+  });
+}
 
 function loadFeedback(){
   api({action:"get_feedback"}).then(function(res){

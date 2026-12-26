@@ -269,8 +269,8 @@ input,select{font-family:inherit;outline:0}
       border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none"></span>
     📥 Export Excel
   </button>
-  <button class="btn-apply" onclick="openMRM()"
-    style="background:var(--gold);margin-left:4px;display:flex;align-items:center;gap:6px">
+  <button class="btn-apply" id="mrmReportBtn" onclick="openMRM()"
+    style="background:var(--gold);margin-left:4px;display:none;align-items:center;gap:6px">
     📋 MRM Report
   </button>
 </div>
@@ -429,6 +429,8 @@ function onPeriodChange(){
 function boot(){
   SESSION = getSession();
   if(!SESSION){ window.location.href="index.html"; return; }
+  if(["super_admin","admin","crm_manager"].indexOf(SESSION.user.role)!==-1)
+    document.getElementById("mrmReportBtn").style.display="flex";
   loadData();
 }
 
@@ -1703,6 +1705,7 @@ function getScoreInfo(score) {
 }
 
 function openMRM(){
+  if(!SESSION || ["super_admin","admin","crm_manager"].indexOf(SESSION.user.role)===-1) return;
   window.open("mrm-report.html","_blank");
 }
 

@@ -36,7 +36,7 @@ var DEEPA_PHOTO_FOLDER_URL = "PASTE_DEEPA_PHOTO_FOLDER_ID_HERE";
 // (The cash-settlement entry PIN is NOT stored in config.js —
 // cash-settlement\index.html and form.html send it to the
 // server, which checks it against cell B7 of the MASTER tab.)
-var DEEPA_REPORT_PASSWORD = "8816"; // mrm-report.html, vm-mrm-report.html
+// MRM report access is checked by the CRM backend using the signed-in role.
 
 // ── Helpers ──────────────────────────────────────────────────
 // True while a value is still one of the placeholders above.

@@ -303,13 +303,7 @@ html,body{min-height:100vh;background:var(--ivory);color:var(--ink)}
   <div class="deepa-tagline" style="font-family:'Noto Serif Tamil',serif;font-weight:600;font-size:17px;color:#fff;letter-spacing:.02em;line-height:1.35;margin:-6px 0 -4px">தீப வணக்கம்</div>
   <div class="pw-title">Deepa Silks</div>
   <div class="pw-sub">Monthly Review Meeting Report</div>
-  <div class="pw-label">Enter Password</div>
-  <div id="pwInputWrap">
-    <input class="pw-input" type="password" id="pwInput"
-      placeholder="Enter password" onkeydown="if(event.key==='Enter')window.checkPW&&window.checkPW()"/>
-  </div>
-  <button class="pw-btn" onclick="checkPW()">Access Report</button>
-  <div class="pw-error" id="pwError"></div>
+  <div class="pw-label" id="accessMessage">Checking report access…</div>
   <!-- Powered by C&B Consulting & Beyond -->
   <div class="cb-powered" style="margin-top:4px;display:flex;align-items:center;justify-content:center;gap:10px">
     <span style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-family:'DM Sans',system-ui,sans-serif;color:rgba(255,255,255,.85)">Powered by</span>
@@ -363,29 +357,6 @@ html,body{min-height:100vh;background:var(--ivory);color:var(--ink)}
 /* ── Config ── */
 var API_URL = CRM_API_URL;
 if(deepaIsPlaceholder(API_URL)) deepaNotConnected();
-var PASSWORD  = DEEPA_REPORT_PASSWORD;
-var PW_KEY    = "deepa_mrm_unlocked";
-
-/* ── Password ── */
-function checkPW(){
-  var val = (document.getElementById("pwInput").value||"").trim();
-  if(deepaIsPlaceholder(PASSWORD)){
-    document.getElementById("pwError").textContent = "Not configured yet — set DEEPA_REPORT_PASSWORD in config.js.";
-    document.getElementById("pwInput").value = "";
-    return;
-  }
-  if(val === PASSWORD){
-    try{localStorage.setItem(PW_KEY,"1");}catch(e){}
-    document.getElementById("pwScreen").style.display = "none";
-    showDateScreen();
-  } else {
-    var wrap = document.getElementById("pwInputWrap");
-    if(wrap){wrap.classList.add("shake");setTimeout(function(){wrap.classList.remove("shake");},400);}
-    document.getElementById("pwError").textContent = "Incorrect password. Try again.";
-    document.getElementById("pwInput").value = "";
-  }
-}
-
 function showDateScreen(){
   var ds = document.getElementById("dateScreen");
   ds.style.display = "flex";
@@ -416,16 +387,18 @@ function toInputDate(d){
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
 
-/* ── Boot ── */
+/* ── Boot: the backend validates the session and role ── */
 (function(){
-  var ok = false;
-  try{ok = localStorage.getItem(PW_KEY)==="1";}catch(e){}
-  if(ok && !deepaIsPlaceholder(PASSWORD)){
-    document.getElementById("pwScreen").style.display="none";
-    showDateScreen();
-  }
-  document.getElementById("pwInput").addEventListener("keydown",function(e){
-    if(e.key==="Enter") checkPW();
+  api({action:"check_mrm_access"}).then(function(res){
+    if(res.ok){
+      document.getElementById("pwScreen").style.display="none";
+      showDateScreen();
+    } else {
+      document.getElementById("accessMessage").textContent =
+        res.error === "Permission denied" ? "This report is available to Super Admin, Admin and CRM Manager." :
+        res.error === "Unauthorized. Please login again." ? "Please sign in to CRM, then open the report again." :
+        "Unable to check report access. Please try again.";
+    }
   });
 })();
 
@@ -478,23 +451,18 @@ function generateReport(skipFilter){
     PERIOD.label = "All Time";
   }
 
-  Promise.all([
-    apiWithFallback({action:"get_footfall"}),
-    apiWithFallback({action:"get_feedback"}),
-    apiWithFallback({action:"get_diverts"}),
-    apiWithFallback({action:"get_feedback_questions"}),
-    apiWithFallback({action:"get_call_log"}),
-  ]).then(function(res){
-    DATA.footfall  = res[0].entries    || [];
-    DATA.daily     = res[0].daily_all  || [];
-    DATA.feedback  = res[1].feedback   || [];
-    DATA.diverts   = res[2].diverts    || [];
-    DATA.questions = res[3].questions  || [];
-    DATA.callLog   = res[4].call_log   || [];
+  apiWithFallback({action:"get_mrm_report"}).then(function(res){
+    if(!res.ok) throw new Error(res.error || "Unable to load the report.");
+    DATA.footfall  = res.footfall || [];
+    DATA.daily     = res.daily || [];
+    DATA.feedback  = res.feedback || [];
+    DATA.diverts   = res.diverts || [];
+    DATA.questions = res.questions || [];
+    DATA.callLog   = res.call_log || [];
     renderReport();
   }).catch(function(e){
     document.getElementById("report").innerHTML =
-      '<div class="report-loading"><div style="font-size:32px">⚠️</div><div style="color:var(--crimson)">'+e.message+'</div></div>';
+      '<div class="report-loading"><div style="font-size:32px">⚠️</div><div style="color:var(--crimson)">'+esc(e.message)+'</div></div>';
   });
 }
 
