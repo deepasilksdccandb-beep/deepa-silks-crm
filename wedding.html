@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Wedding Customer Details — Deepa Silks</title>
+<script src="config.js"></script><link rel="stylesheet" href="wedding.css"/>
+</head>
+<body>
+<header class="topbar"><img src="logo.png" alt="Deepa Silks"/><div class="brand"><strong>Deepa Silks</strong><span>Wedding customer details · திருமண வாடிக்கையாளர் விவரங்கள்</span></div><a class="back" href="app.html">← Back</a></header>
+<main class="wrap">
+  <section class="intro"><div class="eyebrow">Customer care · வாடிக்கையாளர் சேவை</div><h1>Upcoming wedding details</h1><p>Record the customer’s details for wedding follow-up and gift planning.<br/>திருமணத்திற்கான ஃபாலோ அப் மற்றும் பரிசு வழங்க வாடிக்கையாளர் விவரங்களைப் பதிவு செய்யவும்.</p></section>
+  <div id="accessMessage" class="message error" role="alert" hidden></div>
+  <section class="card" id="formCard" hidden>
+    <h2 id="formTitle">New wedding details · புதிய திருமண விவரங்கள்</h2>
+    <p class="muted">* Required fields / கட்டாய விவரங்கள்</p>
+    <form id="weddingForm" novalidate>
+      <div class="form-grid">
+        <div class="field"><label for="customer_name">Customer name / வாடிக்கையாளர் பெயர் *</label><input id="customer_name" name="customer_name" maxlength="120" autocomplete="name" required/></div>
+        <div class="field"><label for="mobile">Mobile number / மொபைல் எண் *</label><input id="mobile" name="mobile" type="tel" maxlength="22" autocomplete="tel" inputmode="tel" required/></div>
+        <div class="field"><label for="wedding_date">Wedding date / திருமண தேதி *</label><input id="wedding_date" name="wedding_date" type="date" required/></div>
+        <div class="field wide"><label for="wedding_address">Wedding location address / திருமணம் நடைபெறும் முகவரி</label><textarea id="wedding_address" name="wedding_address" maxlength="500"></textarea><span class="hint">Optional. If provided, the team can check the location for gift delivery. / விருப்பமானது. முகவரி இருந்தால், பரிசு வழங்கும் இடத்தைச் சரிபார்க்கலாம்.</span></div>
+        <div class="field wide"><label for="house_address">Home address / வீட்டு முகவரி</label><textarea id="house_address" name="house_address" maxlength="500" autocomplete="street-address"></textarea></div>
+        <div class="field wide"><label for="customer_comment">Customer comments / வாடிக்கையாளர் கருத்து</label><textarea id="customer_comment" name="customer_comment" maxlength="1000"></textarea></div>
+      </div>
+      <div id="managerFields" class="form-grid" hidden>
+        <div class="field"><label for="followup_status">Follow-up status / ஃபாலோ அப் நிலை</label><select id="followup_status"><option>Not contacted</option><option>Contacted</option><option>Follow-up completed</option></select></div>
+        <div class="field"><label for="gift_status">Gift status / பரிசு நிலை</label><select id="gift_status"><option>Not decided</option><option>Planned</option><option>Delivered</option><option>Not possible</option></select></div>
+        <div class="field wide"><label for="distance_status">Wedding location distance / திருமண இடத்தின் தூரம்</label><select id="distance_status"><option>Not checked</option><option>Within 50 km</option><option>Outside 50 km</option></select><span class="hint">Select after checking the location. The app does not calculate distance. / இடத்தைச் சரிபார்த்த பிறகு தேர்வு செய்யவும். தூரம் தானாகக் கணக்கிடப்படாது.</span></div>
+      </div>
+      <div id="formMessage" class="message" role="status"></div>
+      <div class="buttons"><button id="saveButton" type="submit" class="primary">Save wedding details / விவரங்களைச் சேமி</button><button id="cancelEdit" type="button" class="secondary" hidden>Cancel edit / மாற்றத்தை ரத்து செய்</button></div>
+    </form>
+  </section>
+  <section class="card panel" id="recordsCard" hidden>
+    <h2>Saved wedding details · பதிவுசெய்த திருமண விவரங்கள்</h2><p class="muted">For CRM Manager, Admin and Super Admin. / CRM மேனேஜர், அட்மின் மற்றும் சூப்பர் அட்மின் பார்வைக்கு.</p>
+    <div class="toolbar"><input type="search" id="search" aria-label="Search by customer name or mobile number" placeholder="Search name or mobile / பெயர் அல்லது மொபைல் எண்"/><select id="dateFilter" aria-label="Wedding date filter"><option value="all">All weddings / அனைத்து திருமணங்கள்</option><option value="upcoming">Today and upcoming / இன்று மற்றும் வரவிருக்கும்</option><option value="past">Past weddings / கடந்த திருமணங்கள்</option></select><button type="button" class="secondary" id="refreshButton">Refresh / புதுப்பி</button></div>
+    <div id="listMessage" class="message" role="status"></div><div id="records" class="records"></div>
+  </section>
+</main>
+<footer class="footer">Powered by Consulting &amp; Beyond</footer>
+<script src="wedding.js"></script>
+</body></html>

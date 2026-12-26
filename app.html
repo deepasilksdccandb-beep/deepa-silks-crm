@@ -810,6 +810,7 @@ function buildNav() {
   if (hasRole(["super_admin","admin","crm_manager","crm_staff"])) {
     nav.push({ icon:"💬", label:"Feedback List", page:"feedback_list", section:"CRM" });
     nav.push({ icon:"✍️", label:"New Feedback",  page:"feedback",      section:"CRM" });
+    nav.push({ icon:"💍", label:"Wedding Details", page:"wedding_details", section:"CRM" });
   }
   // Divert — all
   nav.push({ icon:"↩️", label:"Divert Register", page:"divert", section:"CRM" });
@@ -872,6 +873,7 @@ function navigate(page) {
   else if (page === "dashboard") renderDashboardShell();
   else if (page === "feedback_list") window.location.href = "feedback-list.html";
   else if (page === "feedback")  window.location.href = "feedback.html";
+  else if (page === "wedding_details") window.location.href = "wedding.html";
   else if (page === "divert")    window.location.href = "divert.html";
   else if (page === "reports")   window.location.href = "reports.html";
   else if (page === "settings")  window.location.href = "admin.html";
