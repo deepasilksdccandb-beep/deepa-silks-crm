@@ -536,6 +536,8 @@ if(deepaIsPlaceholder(API_URL)) deepaNotConnected();
    SESSION
    ============================================================ */
 var SESSION = null;
+var CELEBRATION_SUMMARY = null;
+var CELEBRATION_SUMMARY_ERROR = false;
 
 function getSession() {
   var token = sessionStorage.getItem("crm_token");
@@ -810,7 +812,10 @@ function buildNav() {
   if (hasRole(["super_admin","admin","crm_manager","crm_staff"])) {
     nav.push({ icon:"💬", label:"Feedback List", page:"feedback_list", section:"CRM" });
     nav.push({ icon:"✍️", label:"New Feedback",  page:"feedback",      section:"CRM" });
-    nav.push({ icon:"💍", label:"Wedding Details", page:"wedding_details", section:"CRM" });
+    nav.push({ icon:"🎉", label:"Celebration", page:"celebration_group", section:"CRM", group:true });
+    if (hasRole(["super_admin","admin","crm_manager"]))
+      nav.push({ icon:"📅", label:"Dashboard", page:"celebration_dashboard", section:"CRM", child:true });
+    nav.push({ icon:"💍", label:"Wedding Details", page:"wedding_details", section:"CRM", child:true });
   }
   // Divert — all
   nav.push({ icon:"↩️", label:"Divert Register", page:"divert", section:"CRM" });
@@ -830,6 +835,26 @@ function buildNav() {
   return nav;
 }
 
+function paintCelebrationBadge(){
+  var badge=document.getElementById("celebrationBadge");
+  if(badge) badge.textContent=CELEBRATION_SUMMARY ? CELEBRATION_SUMMARY.today_total+" today" : (CELEBRATION_SUMMARY_ERROR ? "unavailable" : "");
+  var card=document.getElementById("celebrationHomeNotice");
+  if(card && (CELEBRATION_SUMMARY || CELEBRATION_SUMMARY_ERROR)){
+    var summary=document.getElementById("celebrationHomeText");
+    if(summary) summary.textContent=CELEBRATION_SUMMARY ? CELEBRATION_SUMMARY.today_total+" celebration(s) today · "+CELEBRATION_SUMMARY.today_pending+" not yet wished" : "Celebration information is unavailable. Open the dashboard to retry.";
+    card.hidden=false;
+  }
+}
+function loadCelebrationBadge(){
+  if(!SESSION || !hasRole(["super_admin","admin","crm_manager"]))return;
+  apiPost({action:"celebration_summary"}).then(function(res){
+    if(res.ok && Number.isInteger(res.today_total) && Number.isInteger(res.today_pending)){
+      CELEBRATION_SUMMARY={today_total:res.today_total,today_pending:res.today_pending};CELEBRATION_SUMMARY_ERROR=false;
+    } else {CELEBRATION_SUMMARY=null;CELEBRATION_SUMMARY_ERROR=true;}
+    paintCelebrationBadge();
+  });
+}
+
 function renderNav(active) {
   var nav  = buildNav();
   var html = "";
@@ -839,12 +864,18 @@ function renderNav(active) {
       sect = item.section;
       html += '<div class="nav-section-label">' + sect + '</div>';
     }
+    if(item.group){
+      html += '<div class="nav-section-label" style="padding:14px 8px 6px">' + item.icon + ' ' + item.label +
+        (hasRole(["super_admin","admin","crm_manager"]) ? ' <span id="celebrationBadge" style="color:#fff;font-size:10px"></span>' : '') + '</div>';
+      return;
+    }
     html += '<div class="nav-item' + (item.page === active ? " active" : "") +
-      '" onclick="navigate(\'' + item.page + '\')">' +
+      '"' + (item.child ? ' style="padding-left:28px"' : '') + ' onclick="navigate(\'' + item.page + '\')">' +
       '<span class="nav-icon">' + item.icon + '</span>' + item.label +
       '</div>';
   });
   document.getElementById("sidebarNav").innerHTML = html;
+  paintCelebrationBadge();
 }
 
 /* ============================================================
@@ -873,6 +904,7 @@ function navigate(page) {
   else if (page === "dashboard") renderDashboardShell();
   else if (page === "feedback_list") window.location.href = "feedback-list.html";
   else if (page === "feedback")  window.location.href = "feedback.html";
+  else if (page === "celebration_dashboard") window.location.href = "celebration.html";
   else if (page === "wedding_details") window.location.href = "wedding.html";
   else if (page === "divert")    window.location.href = "divert.html";
   else if (page === "reports")   window.location.href = "reports.html";
@@ -1389,6 +1421,10 @@ function boot() {
   if (SESSION.user.role === "purchase_manager") { window.location.href = "pm-view.html"; return; }
   if (SESSION.user.role === "telecaller") { window.location.href = "feedback-list.html"; return; }
   navigate(defaultPage);
+  if (hasRole(["super_admin","admin","crm_manager"])) {
+    loadCelebrationBadge();
+    setInterval(loadCelebrationBadge, 5 * 60 * 1000);
+  }
 
   // Load company name in background — updates sidebar when ready
   apiPost({ action:"get_settings" }).then(function(res) {
@@ -1621,6 +1657,9 @@ function paintDashboard(){
   h += '<div id="dbLoading" class="db-loading" style="display:none">Updating…</div>';
   if(sec) h += '<div class="db-filter-chip">Diverts filtered to <b>'+escNT(sec)+'</b> <button onclick="dashSection(\''+jsq(sec)+'\')" aria-label="Clear section filter">✕ Clear</button></div>';
 
+  if(SESSION && hasRole(["super_admin","admin","crm_manager"]))
+    h += '<section id="celebrationHomeNotice" class="db-card" style="margin-bottom:14px" hidden><div class="db-card-head"><h2>🎉 Customer celebrations</h2></div><div id="celebrationHomeText"></div><button class="db-btn" style="margin-top:10px" onclick="navigate(\'celebration_dashboard\')">Open Celebration Dashboard</button></section>';
+
   /* Action cards */
   var overdue = S.calls.filter(function(c){return c.due<0 && !c.badDate;}), dueToday = S.calls.filter(function(c){return c.due===0;});
   var leak = biggestLeak(S); // within section filter
@@ -1832,6 +1871,7 @@ function paintDashboard(){
   h += '<div class="db-note">Section filter applies to the divert panels. KPIs, staff feedback and the uncalled count are always for the whole store.</div>';
   h += '</div>';
   document.getElementById("content").innerHTML = h;
+  paintCelebrationBadge();
 }
 
 function dashDateKey(){ var p=String(dashDate||dateKeyIST()).split("/"); return p[2]+"-"+p[1]+"-"+p[0]; }
