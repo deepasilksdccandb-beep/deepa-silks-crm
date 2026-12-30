@@ -33,10 +33,10 @@
   </section>
   <section class="card panel" id="recordsCard" hidden>
     <h2>Saved wedding details · பதிவுசெய்த திருமண விவரங்கள்</h2><p class="muted">For CRM Manager, Admin and Super Admin. / CRM மேனேஜர், அட்மின் மற்றும் சூப்பர் அட்மின் பார்வைக்கு.</p>
-    <div class="toolbar"><input type="search" id="search" aria-label="Search by customer name or mobile number" placeholder="Search name or mobile / பெயர் அல்லது மொபைல் எண்"/><select id="dateFilter" aria-label="Wedding date filter"><option value="all">All weddings / அனைத்து திருமணங்கள்</option><option value="upcoming">Today and upcoming / இன்று மற்றும் வரவிருக்கும்</option><option value="past">Past weddings / கடந்த திருமணங்கள்</option></select><button type="button" class="secondary" id="refreshButton">Refresh / புதுப்பி</button></div>
+    <div class="toolbar"><input type="search" id="search" aria-label="Search by customer name or mobile number" placeholder="Search name or mobile / பெயர் அல்லது மொபைல் எண்"/><select id="dateFilter" aria-label="Wedding date filter"><option value="all">All weddings / அனைத்து திருமணங்கள்</option><option value="upcoming">Today and upcoming / இன்று மற்றும் வரவிருக்கும்</option><option value="past">Past weddings / கடந்த திருமணங்கள்</option></select><button type="button" class="secondary" id="refreshButton">Refresh / புதுப்பி</button><button type="button" class="secondary" id="exportButton">⬇ Download Excel / எக்செல் பதிவிறக்கம்</button></div><p class="hint">Excel includes the records matching the search and date filter. / தேர்ந்தெடுத்த தேடல் மற்றும் தேதி வடிகட்டிக்குப் பொருந்தும் பதிவுகள் எக்செலில் வரும்.</p>
     <div id="listMessage" class="message" role="status"></div><div id="records" class="records"></div>
   </section>
 </main>
 <footer class="footer">Powered by Consulting &amp; Beyond</footer>
-<script src="wedding.js"></script>
+<script src="wedding.js?v=20261230-excel"></script>
 </body></html>

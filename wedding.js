@@ -72,12 +72,15 @@
   }
   function niceDate(value){var s=isoDate(value);return s?s.slice(8,10)+"/"+s.slice(5,7)+"/"+s.slice(0,4):String(value||"—");}
   function todayIST(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
-  function renderRecords(){
-    var host=id("records"),q=id("search").value.trim().toLowerCase(),filter=id("dateFilter").value,today=todayIST();host.replaceChildren();
-    var rows=records.filter(function(r){
+  function filteredRecords(){
+    var q=id("search").value.trim().toLowerCase(),filter=id("dateFilter").value,today=todayIST();
+    return records.filter(function(r){
       var searchable=(String(r.customer_name||"")+" "+String(r.mobile||"")).toLowerCase();var wedding=isoDate(r.wedding_date);
       return (!q||searchable.indexOf(q)!==-1) && (filter==="all" || (wedding && (filter==="upcoming"?wedding>=today:wedding<today)));
     }).sort(function(a,b){return isoDate(a.wedding_date).localeCompare(isoDate(b.wedding_date));});
+  }
+  function renderRecords(){
+    var host=id("records"),rows=filteredRecords();host.replaceChildren();
     if(!rows.length){host.appendChild(textNode("div","No matching wedding records. / பதிவுகள் எதுவும் இல்லை.","empty"));return;}
     rows.forEach(function(r){
       var card=textNode("article","","record"),grid=textNode("div","","record-grid");
@@ -93,6 +96,52 @@
     if(!canManage)return;var b=id("refreshButton");b.disabled=true;show(id("listMessage"),"Loading wedding records… / விவரங்கள் பெறப்படுகின்றன…","");
     post("wedding_list",{}).then(function(res){b.disabled=false;if(!res.ok){show(id("listMessage"),res.error||"Could not load records.","error");return;}records=Array.isArray(res.records)?res.records:[];show(id("listMessage"),"","");renderRecords();});
   }
+  var excelLoad=null;
+  function loadExcelLibrary(){
+    if(window.XLSX)return Promise.resolve();
+    if(excelLoad)return excelLoad;
+    excelLoad=new Promise(function(resolve,reject){
+      var script=document.createElement("script"),timer;
+      function fail(){clearTimeout(timer);script.remove();excelLoad=null;reject(new Error("Could not load the Excel tool. Check your internet and try again."));}
+      script.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+      script.integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw";script.crossOrigin="anonymous";
+      script.onload=function(){clearTimeout(timer);if(window.XLSX)resolve();else fail();};script.onerror=fail;
+      timer=setTimeout(fail,20000);document.head.appendChild(script);
+    });
+    return excelLoad;
+  }
+  function excelDate(value){
+    var s=isoDate(value);if(!s)return null;
+    var p=s.split("-").map(Number),ms=Date.UTC(p[0],p[1]-1,p[2]),d=new Date(ms);
+    if(d.getUTCFullYear()!==p[0]||d.getUTCMonth()!==p[1]-1||d.getUTCDate()!==p[2]||p[0]<1900)return null;
+    return ms/86400000+25569;
+  }
+  function downloadExcel(){
+    if(!canManage)return;
+    var b=id("exportButton");b.disabled=true;show(id("listMessage"),"Preparing Excel… / எக்செல் தயாராகிறது…","");
+    post("wedding_list",{}).then(function(res){
+      if(!res.ok)throw new Error(res.error||"Could not load wedding records.");
+      records=Array.isArray(res.records)?res.records:[];renderRecords();
+      var rows=filteredRecords();if(!rows.length)throw new Error("No wedding records match the selected filters.");
+      return loadExcelLibrary().then(function(){
+        var headers=["Customer Name","Mobile Number","Wedding Date","Wedding Location Address","Home Address","Customer Comments","Follow-up Status","Gift Status","Distance Check","Collected By","Collected At","Updated By","Updated At"];
+        var data=[headers];
+        rows.forEach(function(r){var serial=excelDate(r.wedding_date);data.push([
+          String(r.customer_name||""),String(r.mobile||""),serial===null?String(r.wedding_date||""):serial,
+          String(r.wedding_address||""),String(r.house_address||""),String(r.customer_comment||""),
+          String(r.followup_status||""),String(r.gift_status||""),String(r.distance_status||""),String(r.created_by||""),
+          String(r.created_at||""),String(r.updated_by||""),String(r.updated_at||"")
+        ]);});
+        var ws=window.XLSX.utils.aoa_to_sheet(data);
+        rows.forEach(function(r,i){if(excelDate(r.wedding_date)!==null){var ref=window.XLSX.utils.encode_cell({r:i+1,c:2});if(ws[ref])ws[ref].z="dd/mm/yyyy";}});
+        ws["!cols"]=[{wch:24},{wch:18},{wch:16},{wch:38},{wch:38},{wch:38},{wch:22},{wch:18},{wch:18},{wch:24},{wch:24},{wch:24},{wch:24}];
+        ws["!autofilter"]={ref:ws["!ref"]};
+        var wb=window.XLSX.utils.book_new();window.XLSX.utils.book_append_sheet(wb,ws,"Wedding Details");
+        window.XLSX.writeFile(wb,"Deepa_Silks_Wedding_Details_"+todayIST().replace(/[^0-9-]/g,"-")+".xlsx");
+        show(id("listMessage"),"Excel downloaded — "+rows.length+" record(s).", "success");
+      });
+    }).catch(function(e){show(id("listMessage"),e.message||"Could not prepare Excel.","error");}).finally(function(){b.disabled=false;});
+  }
   function editRecord(r){
     if(!canManage)return;editingId=String(r.record_id);requestId=null;
     ["customer_name","mobile","wedding_address","house_address","customer_comment"].forEach(function(k){id(k).value=r[k]||"";});
@@ -107,7 +156,7 @@
     canManage=MANAGE_ROLES.indexOf(session.user.role)!==-1;id("formCard").hidden=false;
     if(canManage){id("recordsCard").hidden=false;loadRecords();}
     id("weddingForm").addEventListener("submit",onSave);id("cancelEdit").addEventListener("click",function(){finishEdit();show(id("formMessage"),"","");});
-    id("search").addEventListener("input",renderRecords);id("dateFilter").addEventListener("change",renderRecords);id("refreshButton").addEventListener("click",loadRecords);
+    id("search").addEventListener("input",renderRecords);id("dateFilter").addEventListener("change",renderRecords);id("refreshButton").addEventListener("click",loadRecords);id("exportButton").addEventListener("click",downloadExcel);
   }
   boot();
 })();
