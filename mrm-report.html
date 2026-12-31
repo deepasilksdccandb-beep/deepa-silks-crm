@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <script src="config.js"></script>
+<script src="google-review-report.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>MRM Report — Deepa Silks</title>
 <style>
@@ -396,7 +397,7 @@ function toInputDate(d){
 })();
 
 /* ── Data ── */
-var DATA = { footfall:[], feedback:[], diverts:[], daily:[], callLog:[], questions:[] };
+var DATA = { footfall:[], feedback:[], diverts:[], daily:[], callLog:[], questions:[], googleReviews:[], googleReviewsError:"" };
 var PERIOD = { from:null, to:null, label:"" };
 
 function api(body){
@@ -444,8 +445,11 @@ function generateReport(skipFilter){
     PERIOD.label = "All Time";
   }
 
-  apiWithFallback({action:"get_mrm_report"}).then(function(res){
+  Promise.all([apiWithFallback({action:"get_mrm_report"}), apiWithFallback({action:"google_review_list"})]).then(function(results){
+    var res=results[0], gr=results[1];
     if(!res.ok) throw new Error(res.error || "Unable to load the report.");
+    DATA.googleReviews=gr.ok && Array.isArray(gr.records)?gr.records:[];
+    DATA.googleReviewsError=gr.ok && Array.isArray(gr.records)?"":"Google Review counts could not be loaded. Refresh this report.";
     DATA.footfall  = res.footfall || [];
     DATA.daily     = res.daily || [];
     DATA.feedback  = res.feedback || [];
@@ -892,7 +896,22 @@ function renderReport(){
     targetTable(cv, csi.score, nps.score, dr, fbData.length, totalFall)
   );
 
+  html += page("Google Reviews", "12", googleReviewMRMSection());
   document.getElementById("report").innerHTML = html;
+}
+
+function googleReviewMRMSection(){
+  if(DATA.googleReviewsError)return '<div style="color:#a1162a;font-weight:bold">'+esc(DATA.googleReviewsError)+'</div>';
+  var from=PERIOD.from?GoogleReviewReport.key(PERIOD.from):null,to=PERIOD.to?GoogleReviewReport.key(PERIOD.to):null;
+  var rows=GoogleReviewReport.filter(DATA.googleReviews,from,to), sum=GoogleReviewReport.summary(rows);
+  if(!rows.length)return '<div class="section-title">Google Review counts</div><p>No entries recorded in this period.</p>';
+  var h='<div class="section-title">Google Review counts</div><div class="stat-grid-3">'+statCard("Total Reviews",sum.total,"","")+statCard("Negative Reviews",sum.negative,"","")+statCard("Days Recorded",sum.days,"","")+'</div>';
+  var useDaily=!!(PERIOD.from&&PERIOD.to&&Math.round((PERIOD.to.getTime()-PERIOD.from.getTime())/86400000)<=31);
+  var lines=useDaily?rows.map(function(r){return [GoogleReviewReport.formatted(r.date),r.total_reviews,r.negative_reviews];}):GoogleReviewReport.monthly(rows).map(function(m){return [m.month,m.total,m.negative];});
+  h+='<p style="font-size:11px;color:#555;margin:12px 0">'+(useDaily?'Daily entries':'Monthly totals for the selected period')+'. Only saved dates are included; missing dates are not treated as zero.</p>';
+  h+='<table style="width:100%;border-collapse:collapse;font-size:12px;text-align:left"><thead><tr><th style="padding:6px;border-bottom:1px solid #ccc">'+(useDaily?'Date':'Month')+'</th><th style="padding:6px;border-bottom:1px solid #ccc">Total reviews</th><th style="padding:6px;border-bottom:1px solid #ccc">Negative reviews</th></tr></thead><tbody>';
+  lines.forEach(function(r){h+='<tr>'+r.map(function(v){return '<td style="padding:5px 6px;border-bottom:1px solid #eee">'+esc(String(v))+'</td>';}).join('')+'</tr>';});
+  return h+'</tbody></table>';
 }
 
 /* ── Section renderers ── */

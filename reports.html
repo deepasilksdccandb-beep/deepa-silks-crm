@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <script src="config.js"></script>
+<script src="google-review-report.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
 <title>Reports — Retail CRM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -245,6 +246,7 @@ input,select{font-family:inherit;outline:0}
   <div class="tab"        id="tab_feedback"  onclick="showTab('feedback')">💬 Feedback</div>
   <div class="tab"        id="tab_divert"    onclick="showTab('divert')">↩️ Diverts</div>
   <div class="tab"        id="tab_impact"    onclick="showTab('impact')">⚡ Impact</div>
+  <div class="tab" id="tab_google_reviews" style="display:none" onclick="showTab('google_reviews')">⭐ Google Reviews</div>
 </div>
 
 <div class="filter-bar">
@@ -341,7 +343,8 @@ function api(body){
 }
 
 /* ── State ── */
-var DATA = { footfall:[], daily:[], feedback:[], diverts:[], questions:[] };
+var DATA = { footfall:[], daily:[], feedback:[], diverts:[], questions:[], googleReviews:[], googleReviewsState:"loading" };
+function canReadGoogleReviews(){return !!SESSION && !!SESSION.user && ["super_admin","admin","crm_manager"].indexOf(SESSION.user.role)!==-1;}
 var currentTab = "summary";
 
 /* ── IST helpers ── */
@@ -429,8 +432,10 @@ function onPeriodChange(){
 function boot(){
   SESSION = getSession();
   if(!SESSION){ window.location.href="index.html"; return; }
-  if(["super_admin","admin","crm_manager"].indexOf(SESSION.user.role)!==-1)
+  if(["super_admin","admin","crm_manager"].indexOf(SESSION.user.role)!==-1){
     document.getElementById("mrmReportBtn").style.display="flex";
+    document.getElementById("tab_google_reviews").style.display="";
+  }
   loadData();
 }
 
@@ -440,17 +445,21 @@ function loadData(){
   document.getElementById("mainContent").innerHTML =
     '<div class="loading">⏳ Loading reports…</div>';
 
+  DATA.googleReviewsState=canReadGoogleReviews()?"loading":"no_access";
   Promise.all([
     api({action:"get_footfall"}),
     api({action:"get_feedback"}),
     api({action:"get_diverts"}),
     api({action:"get_feedback_questions"}),
+    canReadGoogleReviews()?api({action:"google_review_list"}):Promise.resolve(null)
   ]).then(function(res){
     DATA.footfall  = res[0].entries    || [];
     DATA.daily     = res[0].daily_all  || [];
     DATA.feedback  = res[1].feedback   || [];
     DATA.diverts   = res[2].diverts    || [];
     DATA.questions = res[3].questions  || [];
+    if(res[4] && res[4].ok && Array.isArray(res[4].records)){DATA.googleReviews=res[4].records;DATA.googleReviewsState="ready";}
+    else if(canReadGoogleReviews()){DATA.googleReviews=[];DATA.googleReviewsState="unavailable";}
     showTab(currentTab);
   }).catch(function(e){
     document.getElementById("mainContent").innerHTML =
@@ -477,12 +486,32 @@ function showTab(tab){
   else if(tab==="feedback") renderFeedback();
   else if(tab==="divert")   renderDivert();
   else if(tab==="impact")   renderImpact();
+  else if(tab==="google_reviews" && canReadGoogleReviews()) renderGoogleReviews();
 }
 
 /* ── Filter data ── */
 function filteredFF()  { return DATA.footfall.filter(function(r){ return inRange(r.date); }); }
 function filteredFB()  { return DATA.feedback.filter(function(r){ return inRange(r.date); }); }
 function filteredDiv() { return DATA.diverts.filter(function(r){  return inRange(r.date); }); }
+
+function googleReviewRows(){var r=getRange();return GoogleReviewReport.filter(DATA.googleReviews,GoogleReviewReport.key(r.from),GoogleReviewReport.key(r.to));}
+function googleReviewTable(headers,rows){
+  var h='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr>';
+  headers.forEach(function(x){h+='<th style="padding:9px;border-bottom:1px solid #ddd;white-space:nowrap">'+esc(x)+'</th>';});
+  h+='</tr></thead><tbody>';rows.forEach(function(row){h+='<tr>';row.forEach(function(v){h+='<td style="padding:9px;border-bottom:1px solid #eee">'+esc(String(v))+'</td>';});h+='</tr>';});
+  return h+'</tbody></table></div>';
+}
+function renderGoogleReviews(){
+  var host=document.getElementById("mainContent");
+  if(DATA.googleReviewsState!=="ready"){host.innerHTML=empty("Google Review counts could not be loaded. Please refresh and try again.");return;}
+  var rows=googleReviewRows(),summary=GoogleReviewReport.summary(rows),months=GoogleReviewReport.monthly(rows);
+  var h='<div class="fade-in"><p style="margin-bottom:14px;color:var(--ink-60);font-size:13px">Only saved dates are shown. A missing date is not counted as zero. Monthly totals include only the selected period.</p>';
+  if(!rows.length){host.innerHTML=h+empty("No Google Review counts recorded in this period.")+'</div>';return;}
+  h+='<div class="stats-grid">'+sCard("Total Reviews",summary.total,"gold","selected period")+sCard("Negative Reviews",summary.negative,"red","selected period")+sCard("Days Recorded",summary.days,"teal","saved entries")+'</div>';
+  h+='<div class="report-card"><div class="report-card-header"><div class="report-card-title">Daily Google Reviews</div></div><div class="report-card-body">'+googleReviewTable(["Date","Total reviews","Negative reviews"],rows.map(function(r){return [GoogleReviewReport.formatted(r.date),r.total_reviews,r.negative_reviews];}))+'</div></div>';
+  h+='<div class="report-card"><div class="report-card-header"><div class="report-card-title">Monthly totals</div></div><div class="report-card-body">'+googleReviewTable(["Month","Total reviews","Negative reviews","Days recorded"],months.map(function(m){return [m.month,m.total,m.negative,m.days];}))+'</div></div></div>';
+  host.innerHTML=h;
+}
 
 /* ============================================================
    SUMMARY TAB
@@ -1149,6 +1178,17 @@ function exportExcel(){
       ["Date","Section","Product Wanted","Reason","Qty","Price Range",
        "Coming Back","Expected Date","Status","Customer Name","Mobile",
        "Raised By","Raised At","Closed At"]);
+
+    if(canReadGoogleReviews()){
+      if(DATA.googleReviewsState==="ready"){
+        var googleRows=googleReviewRows(),googleMonths=GoogleReviewReport.monthly(googleRows);
+        addSheet(wb,"Reviews Daily",googleRows.map(function(x){return [GoogleReviewReport.formatted(x.date),x.total_reviews,x.negative_reviews];}),periodLabel,["Date","Total reviews","Negative reviews"]);
+        addSheet(wb,"Reviews Monthly",googleMonths.map(function(x){return [x.month,x.total,x.negative,x.days];}),periodLabel,["Month (selected period)","Total reviews","Negative reviews","Days recorded"]);
+      } else {
+        addSheet(wb,"Reviews Daily",[["Data unavailable; refresh report and try again."]],periodLabel,["Date","Total reviews","Negative reviews"]);
+        addSheet(wb,"Reviews Monthly",[["Data unavailable; refresh report and try again."]],periodLabel,["Month (selected period)","Total reviews","Negative reviews","Days recorded"]);
+      }
+    }
 
     // ── Download ──────────────────────────────────────────────
     var today    = new Date().toLocaleDateString("en-IN",{day:"2-digit",month:"2-digit",year:"numeric"}).replace(/\//g,"-");

@@ -817,6 +817,9 @@ function buildNav() {
       nav.push({ icon:"📅", label:"Dashboard", page:"celebration_dashboard", section:"CRM", child:true });
     nav.push({ icon:"💍", label:"Wedding Details", page:"wedding_details", section:"CRM", child:true });
   }
+  if (hasRole(["super_admin","admin","crm_manager"]))
+    nav.push({ icon:"⭐", label:"Google Reviews", page:"google_reviews", section:"CRM" });
+
   // Divert — all
   nav.push({ icon:"↩️", label:"Divert Register", page:"divert", section:"CRM" });
 
@@ -906,6 +909,7 @@ function navigate(page) {
   else if (page === "feedback")  window.location.href = "feedback.html";
   else if (page === "celebration_dashboard") window.location.href = "celebration.html";
   else if (page === "wedding_details") window.location.href = "wedding.html";
+  else if (page === "google_reviews")  window.location.href = "google-reviews.html";
   else if (page === "divert")    window.location.href = "divert.html";
   else if (page === "reports")   window.location.href = "reports.html";
   else if (page === "settings")  window.location.href = "admin.html";
