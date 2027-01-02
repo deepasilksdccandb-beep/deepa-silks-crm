@@ -146,6 +146,14 @@ html,body{min-height:100vh;background:var(--ivory);color:var(--ink)}
 .health-verdict{font-size:16px;font-weight:700;margin-bottom:4px}
 .health-desc{font-size:12px;color:var(--ink-60);line-height:1.4}
 
+.gr-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.gr-status{font-size:11px;color:#555;margin:8px 0 12px}.gr-error{color:#a1162a;font-weight:bold}
+.gr-table{width:100%;border-collapse:collapse;font-size:12px;text-align:left;table-layout:fixed}
+.gr-table th,.gr-table td{padding:6px;border-bottom:1px solid #ddd;vertical-align:top}
+.gr-table th:nth-child(1){width:18%}.gr-table th:nth-child(2){width:12%}.gr-table th:nth-child(3){width:70%}
+.gr-comment{white-space:pre-wrap;overflow-wrap:anywhere}
+@media print{.gr-table thead{display:table-header-group}.gr-table tr{break-inside:auto!important;page-break-inside:auto!important}}
+
 /* ── Section headers ── */
 .section-title{font-size:13px;font-weight:700;color:#B5122A!important;
   text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;
@@ -397,7 +405,7 @@ function toInputDate(d){
 })();
 
 /* ── Data ── */
-var DATA = { footfall:[], feedback:[], diverts:[], daily:[], callLog:[], questions:[], googleReviews:[], googleReviewsError:"" };
+var DATA = { footfall:[], feedback:[], diverts:[], daily:[], callLog:[], questions:[], googleReviews:[], googleReviewsError:"", reviewDetails:[], reviewDetailsError:"" };
 var PERIOD = { from:null, to:null, label:"" };
 
 function api(body){
@@ -445,11 +453,13 @@ function generateReport(skipFilter){
     PERIOD.label = "All Time";
   }
 
-  Promise.all([apiWithFallback({action:"get_mrm_report"}), apiWithFallback({action:"google_review_list"})]).then(function(results){
-    var res=results[0], gr=results[1];
+  Promise.all([apiWithFallback({action:"get_mrm_report"}), apiWithFallback({action:"google_review_list"}), apiWithFallback({action:"google_review_detail_list"})]).then(function(results){
+    var res=results[0], gr=results[1], details=results[2];
     if(!res.ok) throw new Error(res.error || "Unable to load the report.");
     DATA.googleReviews=gr.ok && Array.isArray(gr.records)?gr.records:[];
     DATA.googleReviewsError=gr.ok && Array.isArray(gr.records)?"":"Google Review counts could not be loaded. Refresh this report.";
+    DATA.reviewDetails=details.ok && Array.isArray(details.records)?details.records:[];
+    DATA.reviewDetailsError=details.ok && Array.isArray(details.records)?"":"Negative review details could not be loaded. Refresh this report.";
     DATA.footfall  = res.footfall || [];
     DATA.daily     = res.daily || [];
     DATA.feedback  = res.feedback || [];
@@ -901,16 +911,20 @@ function renderReport(){
 }
 
 function googleReviewMRMSection(){
-  if(DATA.googleReviewsError)return '<div style="color:#a1162a;font-weight:bold">'+esc(DATA.googleReviewsError)+'</div>';
   var from=PERIOD.from?GoogleReviewReport.key(PERIOD.from):null,to=PERIOD.to?GoogleReviewReport.key(PERIOD.to):null;
-  var rows=GoogleReviewReport.filter(DATA.googleReviews,from,to), sum=GoogleReviewReport.summary(rows);
-  if(!rows.length)return '<div class="section-title">Google Review counts</div><p>No entries recorded in this period.</p>';
-  var h='<div class="section-title">Google Review counts</div><div class="stat-grid-3">'+statCard("Total Reviews",sum.total,"","")+statCard("Negative Reviews",sum.negative,"","")+statCard("Days Recorded",sum.days,"","")+'</div>';
-  var useDaily=!!(PERIOD.from&&PERIOD.to&&Math.round((PERIOD.to.getTime()-PERIOD.from.getTime())/86400000)<=31);
-  var lines=useDaily?rows.map(function(r){return [GoogleReviewReport.formatted(r.date),r.total_reviews,r.negative_reviews];}):GoogleReviewReport.monthly(rows).map(function(m){return [m.month,m.total,m.negative];});
-  h+='<p style="font-size:11px;color:#555;margin:12px 0">'+(useDaily?'Daily entries':'Monthly totals for the selected period')+'. Only saved dates are included; missing dates are not treated as zero.</p>';
-  h+='<table style="width:100%;border-collapse:collapse;font-size:12px;text-align:left"><thead><tr><th style="padding:6px;border-bottom:1px solid #ccc">'+(useDaily?'Date':'Month')+'</th><th style="padding:6px;border-bottom:1px solid #ccc">Total reviews</th><th style="padding:6px;border-bottom:1px solid #ccc">Negative reviews</th></tr></thead><tbody>';
-  lines.forEach(function(r){h+='<tr>'+r.map(function(v){return '<td style="padding:5px 6px;border-bottom:1px solid #eee">'+esc(String(v))+'</td>';}).join('')+'</tr>';});
+  var rows=GoogleReviewReport.filter(DATA.googleReviews,from,to), sum=GoogleReviewReport.summary(rows), countsAvailable=!DATA.googleReviewsError;
+  var total=countsAvailable && rows.length ? sum.total : "—", negative=countsAvailable && rows.length ? sum.negative : "—";
+  var h='<div class="section-title">Google Review counts</div><div class="gr-counts">'+statCard("Total Reviews",total,"","")+statCard("Negative Reviews",negative,"","")+'</div>';
+  if(!countsAvailable)h+='<p class="gr-status gr-error">'+esc(DATA.googleReviewsError)+'</p>';
+  else if(!rows.length)h+='<p class="gr-status">No daily count entries recorded in this period.</p>';
+  else h+='<p class="gr-status">Based on '+sum.days+' recorded date(s). Dates with no entry are not treated as zero.</p>';
+  h+='<div class="section-title" style="margin-top:18px">Negative reviews recorded</div>';
+  if(DATA.reviewDetailsError)return h+'<p class="gr-status gr-error">'+esc(DATA.reviewDetailsError)+'</p>';
+  var details=(DATA.reviewDetails||[]).filter(function(r){return (!from||r.recorded_date>=from)&&(!to||r.recorded_date<=to);}).slice().sort(function(a,b){return a.recorded_date.localeCompare(b.recorded_date);});
+  if(!details.length)return h+'<p class="gr-status">No negative review details recorded in this period.</p>';
+  h+='<p class="gr-status">Date is when the review was entered in the CRM. Counts are entered separately.</p>'+
+    '<table class="gr-table"><thead><tr><th>Date recorded</th><th>Stars</th><th>Customer comment</th></tr></thead><tbody>';
+  details.forEach(function(r){h+='<tr><td>'+esc(GoogleReviewReport.formatted(r.recorded_date))+'</td><td>'+esc(String(r.stars))+' / 5</td><td class="gr-comment">'+esc(r.comment.trim()?r.comment:'Not entered')+'</td></tr>';});
   return h+'</tbody></table>';
 }
 
